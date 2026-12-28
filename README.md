@@ -55,6 +55,7 @@ feedbacklens/             SCD logic, no UI code
   results.py              Immutable result dataclasses
   errors.py               Exception hierarchy with user-safe messages
   config.py               Model names and limits
+web/                      React front end (Vite, Motion, React Bits) that calls the JSON API
 tests/                    PyTest unit tests (fake models, run in under a second)
 .github/workflows/ci.yml  Lint + tests on every push, then deploy to the Space
 ```
@@ -62,6 +63,22 @@ tests/                    PyTest unit tests (fake models, run in under a second)
 The UI depends on the logic; the logic never imports Gradio. The analyzer depends on
 small interfaces (`TextClassifier`, `ZeroShotClassifier`, `Summarizer`), so the tests
 inject fake models and need no downloads.
+
+## Two interfaces, one backend
+
+The Gradio app is the main interface and also serves a small JSON API (`/analyze` and
+`/analyze_batch`). The React app in `web/` is a second interface built on that API, using
+[Motion](https://motion.dev) for transitions and four light [React Bits](https://reactbits.dev)
+components (CountUp, SpotlightCard, BlurText, ShinyText). No WebGL backgrounds are used, so
+it stays fast, and all motion is switched off for visitors who ask for reduced motion.
+
+```bash
+cd web
+npm install
+npm run dev        # http://localhost:5173, talks to the live Space by default
+npm test           # API client tests
+npm run build      # production build in web/dist
+```
 
 ## Run it locally
 

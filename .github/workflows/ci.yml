@@ -26,6 +26,24 @@ jobs:
       - name: Unit tests with coverage
         run: pytest --cov --cov-report=term-missing --cov-fail-under=80
 
+  web:
+    # The React front end: lint, unit tests and a production build.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
   integration:
     # End-to-end tests against the real Hugging Face models (about 3 GB, CPU only).
     needs: test
@@ -54,7 +72,7 @@ jobs:
 
   deploy:
     # Publish to the Hugging Face Space only after all tests pass on main.
-    needs: [test, integration]
+    needs: [test, integration, web]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.HF_SPACE_ID != ''
     runs-on: ubuntu-latest
     steps:
