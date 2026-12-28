@@ -56,7 +56,8 @@ feedbacklens/             SCD logic, no UI code
   errors.py               Exception hierarchy with user-safe messages
   config.py               Model names and limits
 web/                      React front end (Vite, Motion, React Bits) that calls the JSON API
-tests/                    PyTest unit tests (fake models, run in under a second)
+tests/                    PyTest unit tests (fake models, run in a few seconds)
+scripts/live_check.py     Black-box acceptance test of a running instance (36 checks)
 .github/workflows/ci.yml  Lint + tests on every push, then deploy to the Space
 ```
 
@@ -100,6 +101,14 @@ ruff check .          # lint, including security rules (flake8-bandit)
 ```
 
 GitHub Actions also runs five end-to-end tests against the real models on every push.
+
+To check a running instance from the outside, through its public API:
+
+```bash
+python scripts/live_check.py                      # the deployed Space
+python scripts/live_check.py http://127.0.0.1:7860
+```
+
 To run them yourself (slow, downloads about 3 GB of models):
 
 ```bash

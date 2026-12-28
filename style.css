@@ -317,3 +317,7 @@
   color: var(--body-text-color-subdued) !important;
   font-size: 13px !important;
 }
+
+.gradio-container .fl-table * {
+  font-family: var(--font) !important;
+}
