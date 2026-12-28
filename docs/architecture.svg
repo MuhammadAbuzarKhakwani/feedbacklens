@@ -1,215 +1,200 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1010" width="1500" height="1010" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Feedback Insight architecture: a user types a review into a Gradio interface, which calls a separate logic package that validates the text and runs four Hugging Face models; the code is tested with PyTest, versioned with Git, checked by GitHub Actions and deployed to a Hugging Face Space.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="Segoe UI, Inter, Arial, sans-serif" role="img" aria-label="Feedback Insight: a user sends a review through the Gradio page or the React page; the logic checks the input and the language, then finds the sentiment, the topics and a summary using four Hugging Face models; the answer is shown back in the page. The code is tested, versioned and deployed automatically.">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 z" fill="#334155"/>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11 z" fill="#0f172a"/>
     </marker>
+    <marker id="arrow-soft" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11 z" fill="#94a3b8"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
   </defs>
-  <rect width="1500" height="1010" fill="#ffffff"/>
+  <rect width="1600" height="1000" fill="#f8fafc"/>
 
-  <!-- Title -->
-  <text x="40" y="52" font-size="30" font-weight="700" fill="#0f172a">Feedback Insight — Sentiment Analysis System</text>
-  <text x="40" y="82" font-size="16" fill="#475569">SCD Open-Ended Lab · Option B: interactive application on Hugging Face Spaces · every tool and model is free</text>
+  <!-- ============ title ============ -->
+  <text x="60" y="68" font-size="36" font-weight="700" fill="#0f172a" letter-spacing="-0.5">Feedback Insight</text>
+  <text x="60" y="100" font-size="18" fill="#64748b">How one review becomes an answer. Follow the numbers.</text>
 
-  <!-- ================= PART 1: what happens when someone uses the app ================= -->
-  <text x="40" y="128" font-size="18" font-weight="700" fill="#0f172a">PART 1 — What happens when someone uses the app</text>
-
-  <!-- User -->
-  <rect x="40" y="150" width="210" height="110" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
-  <text x="145" y="190" font-size="18" font-weight="700" text-anchor="middle" fill="#0f172a">User</text>
-  <text x="145" y="214" font-size="13" text-anchor="middle" fill="#334155">types a review and topics</text>
-  <text x="145" y="232" font-size="13" text-anchor="middle" fill="#334155">in a web browser</text>
-
-  <!-- User <-> UI arrows -->
-  <line x1="250" y1="185" x2="366" y2="185" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="308" y="176" font-size="12" font-weight="600" text-anchor="middle" fill="#334155">1 review text</text>
-  <line x1="370" y1="228" x2="254" y2="228" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="310" y="247" font-size="12" font-weight="600" text-anchor="middle" fill="#334155">6 results</text>
-
-  <!-- UI -->
-  <rect x="370" y="150" width="280" height="110" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
-  <text x="510" y="184" font-size="18" font-weight="700" text-anchor="middle" fill="#1e3a8a">User interface (Gradio)</text>
-  <text x="510" y="208" font-size="13" text-anchor="middle" fill="#1e3a8a">files: app.py, views.py, style.css</text>
-  <text x="510" y="228" font-size="13" text-anchor="middle" fill="#1e3a8a">web page and a JSON API</text>
-  <text x="510" y="246" font-size="13" text-anchor="middle" fill="#1e3a8a">no AI logic in this file</text>
-
-  <!-- React front end -->
-  <line x1="720" y1="205" x2="654" y2="205" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="687" y="196" font-size="12" font-weight="600" text-anchor="middle" fill="#334155">JSON</text>
-  <rect x="720" y="150" width="360" height="110" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
-  <text x="900" y="182" font-size="18" font-weight="700" text-anchor="middle" fill="#1e3a8a">Second interface (React)</text>
-  <text x="900" y="206" font-size="13" text-anchor="middle" fill="#1e3a8a">folder: web/ · Vite, Motion, React Bits</text>
-  <text x="900" y="226" font-size="13" text-anchor="middle" fill="#1e3a8a">calls the same logic through the JSON API</text>
-  <text x="900" y="246" font-size="13" text-anchor="middle" fill="#1e3a8a">hosted free on GitHub Pages</text>
-
-  <!-- Hosting -->
-  <rect x="1150" y="150" width="310" height="110" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
-  <text x="1305" y="182" font-size="16" font-weight="700" text-anchor="middle" fill="#7c2d12">Hosted on Hugging Face Spaces</text>
-  <text x="1305" y="205" font-size="13" text-anchor="middle" fill="#7c2d12">free ZeroGPU hardware, public link</text>
-  <text x="1305" y="225" font-size="13" text-anchor="middle" fill="#7c2d12">GPU first, CPU fallback if none is free</text>
-  <text x="1305" y="245" font-size="13" text-anchor="middle" fill="#7c2d12">Python 3.12 · PyTorch · Transformers · Gradio 6</text>
-
-  <!-- UI <-> logic arrows -->
-  <line x1="450" y1="260" x2="450" y2="318" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="442" y="294" font-size="12" font-weight="600" text-anchor="end" fill="#334155">2 analyze(text, topics)</text>
-  <line x1="570" y1="320" x2="570" y2="264" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="580" y="294" font-size="12" font-weight="600" fill="#334155">5 result objects (plain data)</text>
-
-  <!-- Logic container -->
-  <rect x="40" y="320" width="1420" height="165" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
-  <text x="60" y="346" font-size="16" font-weight="700" fill="#14532d">SCD logic — the "feedbacklens" package (analyzer.py)</text>
-  <text x="1440" y="346" font-size="13" text-anchor="end" fill="#14532d">separate from the UI · every function has preconditions and postconditions · 3 runs the steps left to right</text>
-
-  <g font-size="13" text-anchor="middle">
-    <rect x="60" y="365" width="240" height="100" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
-    <text x="180" y="390" font-size="15" font-weight="700" fill="#14532d">Step A · Validate input</text>
-    <text x="180" y="411" fill="#334155">validation.py</text>
-    <text x="180" y="430" fill="#334155">empty? too long? no words?</text>
-    <text x="180" y="448" fill="#334155">bad topic list?</text>
-
-    <rect x="345" y="365" width="240" height="100" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
-    <text x="465" y="390" font-size="15" font-weight="700" fill="#14532d">Step B · Language check</text>
-    <text x="465" y="411" fill="#334155">is the text English?</text>
-    <text x="465" y="430" fill="#334155">if not: "This looks like</text>
-    <text x="465" y="448" fill="#334155">French" and stop</text>
-
-    <rect x="630" y="365" width="240" height="100" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2.5"/>
-    <text x="750" y="390" font-size="15" font-weight="700" fill="#14532d">Step C · Sentiment analysis</text>
-    <text x="750" y="411" fill="#334155">SCD technique 1</text>
-    <text x="750" y="430" fill="#334155">positive / neutral / negative</text>
-    <text x="750" y="448" fill="#334155">with a confidence score</text>
-
-    <rect x="915" y="365" width="240" height="100" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2.5"/>
-    <text x="1035" y="390" font-size="15" font-weight="700" fill="#14532d">Step D · Topic classification</text>
-    <text x="1035" y="411" fill="#334155">SCD technique 2 (zero-shot)</text>
-    <text x="1035" y="430" fill="#334155">scores the user's own topics,</text>
-    <text x="1035" y="448" fill="#334155">no training needed</text>
-
-    <rect x="1200" y="365" width="240" height="100" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2.5"/>
-    <text x="1320" y="390" font-size="15" font-weight="700" fill="#14532d">Step E · Summarisation</text>
-    <text x="1320" y="411" fill="#334155">SCD technique 3</text>
-    <text x="1320" y="430" fill="#334155">short summary for texts</text>
-    <text x="1320" y="448" fill="#334155">of 40 words or more</text>
+  <!-- ============ top row: user, interfaces, answer ============ -->
+  <g filter="url(#shadow)">
+    <rect x="60" y="140" width="230" height="130" rx="16" fill="#ffffff"/>
   </g>
-  <g stroke="#334155" stroke-width="2">
-    <line x1="300" y1="415" x2="341" y2="415" marker-end="url(#arrow)"/>
-    <line x1="585" y1="415" x2="626" y2="415" marker-end="url(#arrow)"/>
-    <line x1="870" y1="415" x2="911" y2="415" marker-end="url(#arrow)"/>
-    <line x1="1155" y1="415" x2="1196" y2="415" marker-end="url(#arrow)"/>
+  <circle cx="106" cy="187" r="14" fill="none" stroke="#0f172a" stroke-width="3.5"/>
+  <path d="M82 236 q24 -34 48 0" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+  <text x="150" y="196" font-size="22" font-weight="700" fill="#0f172a">User</text>
+  <text x="150" y="222" font-size="14" fill="#475569">pastes a review</text>
+  <text x="150" y="241" font-size="14" fill="#475569">and picks topics</text>
+
+  <line x1="290" y1="205" x2="376" y2="205" stroke="#0f172a" stroke-width="4" marker-end="url(#arrow)"/>
+  <circle cx="333" cy="175" r="16" fill="#0f172a"/>
+  <text x="333" y="181" font-size="17" font-weight="700" text-anchor="middle" fill="#ffffff">1</text>
+
+  <g filter="url(#shadow)">
+    <rect x="380" y="140" width="560" height="130" rx="16" fill="#ffffff"/>
+  </g>
+  <rect x="380" y="140" width="560" height="8" rx="4" fill="#2563eb"/>
+  <text x="404" y="178" font-size="13" font-weight="700" fill="#2563eb" letter-spacing="0.6">THE PAGES (INTERFACE ONLY, NO AI CODE)</text>
+  <rect x="404" y="192" width="250" height="62" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="420" y="218" font-size="18" font-weight="700" fill="#1e3a8a">Gradio page</text>
+  <text x="420" y="240" font-size="13" fill="#1e40af">main · on Hugging Face Spaces</text>
+  <rect x="668" y="192" width="250" height="62" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="684" y="218" font-size="18" font-weight="700" fill="#1e3a8a">React page</text>
+  <text x="684" y="240" font-size="13" fill="#1e40af">second · on GitHub Pages</text>
+
+  <g filter="url(#shadow)">
+    <rect x="1140" y="140" width="400" height="170" rx="16" fill="#ffffff"/>
+  </g>
+  <rect x="1140" y="140" width="400" height="8" rx="4" fill="#0f172a"/>
+  <text x="1164" y="178" font-size="13" font-weight="700" fill="#0f172a" letter-spacing="0.6">THE ANSWER, SHOWN IN THE PAGE</text>
+  <circle cx="1172" cy="205" r="7" fill="#15803d"/>
+  <text x="1188" y="212" font-size="22" font-weight="700" fill="#0f172a">Positive</text>
+  <text x="1282" y="212" font-size="15" fill="#64748b">69% confidence</text>
+  <g font-size="13" fill="#475569">
+    <text x="1164" y="243">Sentiment</text>
+    <rect x="1250" y="234" width="150" height="8" rx="4" fill="#e2e8f0"/><rect x="1250" y="234" width="104" height="8" rx="4" fill="#15803d"/>
+    <text x="1164" y="266">Topic: delivery</text>
+    <rect x="1280" y="257" width="120" height="8" rx="4" fill="#e2e8f0"/><rect x="1280" y="257" width="120" height="8" rx="4" fill="#2563eb"/>
+    <text x="1164" y="289">Summary: 38 words, down from 70</text>
   </g>
 
-  <!-- arrows to models -->
-  <g stroke="#334155" stroke-width="2">
-    <line x1="180" y1="465" x2="180" y2="546" marker-end="url(#arrow)"/>
-    <line x1="465" y1="465" x2="465" y2="546" marker-end="url(#arrow)"/>
-    <line x1="750" y1="465" x2="750" y2="546" marker-end="url(#arrow)"/>
-    <line x1="1035" y1="465" x2="1035" y2="546" marker-end="url(#arrow)"/>
-    <line x1="1320" y1="465" x2="1320" y2="546" marker-end="url(#arrow)"/>
+  <!-- ============ the logic band ============ -->
+  <rect x="60" y="350" width="1480" height="220" rx="20" fill="#ecfdf5" stroke="#86efac" stroke-width="2"/>
+  <rect x="460" y="336" width="680" height="30" rx="15" fill="#166534"/>
+  <circle cx="482" cy="351" r="11" fill="#ffffff"/>
+  <text x="482" y="356" font-size="14" font-weight="700" text-anchor="middle" fill="#166534">3</text>
+  <text x="504" y="356" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="0.6">THE LOGIC  ·  A SEPARATE, TESTED PYTHON PACKAGE  ·  FIVE STEPS</text>
+
+  <g filter="url(#shadow)">
+    <rect x="90" y="398" width="260" height="146" rx="14" fill="#ffffff"/>
+    <rect x="380" y="398" width="260" height="146" rx="14" fill="#ffffff"/>
+    <rect x="670" y="398" width="260" height="146" rx="14" fill="#ffffff"/>
+    <rect x="960" y="398" width="260" height="146" rx="14" fill="#ffffff"/>
+    <rect x="1250" y="398" width="260" height="146" rx="14" fill="#ffffff"/>
   </g>
-  <g font-size="12" font-weight="600" fill="#334155">
-    <text x="190" y="520">if invalid</text>
-    <text x="475" y="520">4 asks model</text>
-    <text x="760" y="520">4 asks model</text>
-    <text x="1045" y="520">4 asks model</text>
-    <text x="1330" y="520">4 asks model</text>
+  <rect x="670" y="398" width="260" height="146" rx="14" fill="none" stroke="#16a34a" stroke-width="3"/>
+  <rect x="960" y="398" width="260" height="146" rx="14" fill="none" stroke="#16a34a" stroke-width="3"/>
+  <rect x="1250" y="398" width="260" height="146" rx="14" fill="none" stroke="#16a34a" stroke-width="3"/>
+
+  <g>
+    <text x="112" y="432" font-size="13" font-weight="700" fill="#64748b">STEP A</text>
+    <text x="112" y="462" font-size="21" font-weight="700" fill="#0f172a">Check the input</text>
+    <text x="112" y="490" font-size="14" fill="#475569">Empty? Too long?</text>
+    <text x="112" y="510" font-size="14" fill="#475569">No words? Bad topics?</text>
+
+    <text x="402" y="432" font-size="13" font-weight="700" fill="#64748b">STEP B</text>
+    <text x="402" y="462" font-size="21" font-weight="700" fill="#0f172a">Check the language</text>
+    <text x="402" y="490" font-size="14" fill="#475569">English is analysed.</text>
+    <text x="402" y="510" font-size="14" fill="#475569">Anything else is refused.</text>
+
+    <text x="692" y="432" font-size="13" font-weight="700" fill="#16a34a">STEP C  ·  SCD TECHNIQUE 1</text>
+    <text x="692" y="462" font-size="21" font-weight="700" fill="#0f172a">Sentiment</text>
+    <text x="692" y="490" font-size="14" fill="#475569">Positive, neutral or negative,</text>
+    <text x="692" y="510" font-size="14" fill="#475569">with a confidence score</text>
+
+    <text x="982" y="432" font-size="13" font-weight="700" fill="#16a34a">STEP D  ·  SCD TECHNIQUE 2</text>
+    <text x="982" y="462" font-size="21" font-weight="700" fill="#0f172a">Topics</text>
+    <text x="982" y="490" font-size="14" fill="#475569">Scores the user's own topics.</text>
+    <text x="982" y="510" font-size="14" fill="#475569">No training needed.</text>
+
+    <text x="1272" y="432" font-size="13" font-weight="700" fill="#16a34a">STEP E  ·  SCD TECHNIQUE 3</text>
+    <text x="1272" y="462" font-size="21" font-weight="700" fill="#0f172a">Summary</text>
+    <text x="1272" y="490" font-size="14" fill="#475569">The short version, for</text>
+    <text x="1272" y="510" font-size="14" fill="#475569">reviews of 40 words or more</text>
   </g>
-
-  <!-- Errors -->
-  <rect x="60" y="550" width="240" height="100" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-  <g font-size="13" text-anchor="middle" fill="#7f1d1d">
-    <text x="180" y="576" font-size="15" font-weight="700">Error handling</text>
-    <text x="180" y="597">errors.py</text>
-    <text x="180" y="616">friendly message to the user,</text>
-    <text x="180" y="634">also covers model failures</text>
-  </g>
-
-  <!-- Models container -->
-  <rect x="325" y="550" width="1135" height="100" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-  <g font-size="13" text-anchor="middle" fill="#78350f">
-    <text x="465" y="576" font-size="14" font-weight="700">Language detector</text>
-    <text x="465" y="597">papluca/xlm-roberta-base-</text>
-    <text x="465" y="614">language-detection</text>
-    <text x="465" y="636" font-size="12">licence: MIT</text>
-
-    <text x="750" y="576" font-size="14" font-weight="700">Sentiment model</text>
-    <text x="750" y="597">cardiffnlp/twitter-roberta-</text>
-    <text x="750" y="614">base-sentiment-latest</text>
-    <text x="750" y="636" font-size="12">licence: CC-BY-4.0</text>
-
-    <text x="1035" y="576" font-size="14" font-weight="700">Zero-shot model</text>
-    <text x="1035" y="597">MoritzLaurer/deberta-v3-</text>
-    <text x="1035" y="614">base-zeroshot-v2.0</text>
-    <text x="1035" y="636" font-size="12">licence: MIT</text>
-
-    <text x="1320" y="576" font-size="14" font-weight="700">Summarisation model</text>
-    <text x="1320" y="597">sshleifer/</text>
-    <text x="1320" y="614">distilbart-cnn-12-6</text>
-    <text x="1320" y="636" font-size="12">licence: Apache-2.0</text>
-  </g>
-  <g stroke="#d97706" stroke-width="1" stroke-dasharray="4 4">
-    <line x1="607" y1="560" x2="607" y2="640"/>
-    <line x1="892" y1="560" x2="892" y2="640"/>
-    <line x1="1177" y1="560" x2="1177" y2="640"/>
-  </g>
-  <text x="1460" y="672" font-size="13" text-anchor="end" fill="#78350f">Pre-built Hugging Face models, pinned to exact versions, downloaded free from the Hub and loaded by backends.py</text>
-
-  <!-- ================= PART 2: build, test, deploy ================= -->
-  <line x1="40" y1="700" x2="1460" y2="700" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="40" y="736" font-size="18" font-weight="700" fill="#0f172a">PART 2 — How it is built, tested and published</text>
-
-  <g font-size="13" text-anchor="middle" fill="#3b0764">
-    <rect x="40" y="760" width="230" height="120" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-    <text x="155" y="790" font-size="16" font-weight="700">Write the code</text>
-    <text x="155" y="813">Python, clean modular files</text>
-    <text x="155" y="832">UI and logic kept apart</text>
-    <text x="155" y="851">specifications in docstrings</text>
-
-    <rect x="335" y="760" width="230" height="120" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-    <text x="450" y="790" font-size="16" font-weight="700">Test with PyTest</text>
-    <text x="450" y="813">118 unit tests (10 required)</text>
-    <text x="450" y="832">5 real-model tests, 36 live checks</text>
-    <text x="450" y="851">Ruff checks style and security</text>
-
-    <rect x="630" y="760" width="230" height="120" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-    <text x="745" y="790" font-size="16" font-weight="700">Git + GitHub</text>
-    <text x="745" y="813">small, meaningful commits</text>
-    <text x="745" y="832">public repository link</text>
-    <text x="745" y="851">no keys or secrets in code</text>
-
-    <rect x="925" y="760" width="230" height="120" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-    <text x="1040" y="790" font-size="16" font-weight="700">GitHub Actions (CI/CD)</text>
-    <text x="1040" y="813">lint, unit, real-model and web checks</text>
-    <text x="1040" y="832">on every push</text>
-    <text x="1040" y="851">deploys only if everything passes</text>
-  </g>
-  <rect x="1220" y="760" width="240" height="120" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
-  <g font-size="13" text-anchor="middle" fill="#7c2d12">
-    <text x="1340" y="790" font-size="16" font-weight="700">Space + GitHub Pages</text>
-    <text x="1340" y="813">both live interfaces from Part 1</text>
-    <text x="1340" y="832">app link + screenshots</text>
-    <text x="1340" y="851">go in the report and slides</text>
-  </g>
-  <g stroke="#334155" stroke-width="2">
-    <line x1="270" y1="820" x2="331" y2="820" marker-end="url(#arrow)"/>
-    <line x1="565" y1="820" x2="626" y2="820" marker-end="url(#arrow)"/>
-    <line x1="860" y1="820" x2="921" y2="820" marker-end="url(#arrow)"/>
-    <line x1="1155" y1="820" x2="1216" y2="820" marker-end="url(#arrow)"/>
-  </g>
-  <g font-size="12" font-weight="600" text-anchor="middle" fill="#334155">
-    <text x="300" y="810">run</text>
-    <text x="595" y="810">commit</text>
-    <text x="890" y="810">push</text>
-    <text x="1185" y="810">deploy</text>
+  <g stroke="#0f172a" stroke-width="4">
+    <line x1="350" y1="471" x2="376" y2="471" marker-end="url(#arrow)"/>
+    <line x1="640" y1="471" x2="666" y2="471" marker-end="url(#arrow)"/>
+    <line x1="930" y1="471" x2="956" y2="471" marker-end="url(#arrow)"/>
+    <line x1="1220" y1="471" x2="1246" y2="471" marker-end="url(#arrow)"/>
   </g>
 
-  <!-- Legend -->
-  <g font-size="13" fill="#334155">
-    <text x="40" y="935" font-weight="700">Colours:</text>
-    <rect x="115" y="922" width="18" height="18" rx="4" fill="#dbeafe" stroke="#2563eb"/><text x="140" y="936">user interface</text>
-    <rect x="250" y="922" width="18" height="18" rx="4" fill="#f0fdf4" stroke="#16a34a"/><text x="275" y="936">our SCD logic</text>
-    <rect x="385" y="922" width="18" height="18" rx="4" fill="#fef3c7" stroke="#d97706"/><text x="410" y="936">Hugging Face models</text>
-    <rect x="565" y="922" width="18" height="18" rx="4" fill="#fee2e2" stroke="#dc2626"/><text x="590" y="936">error handling</text>
-    <rect x="705" y="922" width="18" height="18" rx="4" fill="#ede9fe" stroke="#7c3aed"/><text x="730" y="936">development tools</text>
-    <rect x="870" y="922" width="18" height="18" rx="4" fill="#fff7ed" stroke="#ea580c"/><text x="895" y="936">hosting</text>
-    <text x="40" y="972" fill="#64748b">Numbers 1 to 6 show the order of one request. Thick green borders mark the three SCD techniques (the lab asks for at least two).</text>
+  <!-- ============ entry and exit arrows ============ -->
+  <path d="M660 270 L660 305 L220 305 L220 394" fill="none" stroke="#0f172a" stroke-width="4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <circle cx="440" cy="305" r="16" fill="#0f172a"/>
+  <text x="440" y="311" font-size="17" font-weight="700" text-anchor="middle" fill="#ffffff">2</text>
+  <text x="466" y="297" font-size="14" font-weight="600" fill="#0f172a">sends the text</text>
+
+  <path d="M1380 394 L1380 316" fill="none" stroke="#0f172a" stroke-width="4" marker-end="url(#arrow)"/>
+  <circle cx="1420" cy="330" r="16" fill="#0f172a"/>
+  <text x="1420" y="336" font-size="17" font-weight="700" text-anchor="middle" fill="#ffffff">4</text>
+  <text x="1444" y="335" font-size="14" font-weight="600" fill="#0f172a">answer</text>
+
+  <!-- ============ under the band: errors and models ============ -->
+  <g stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5">
+    <line x1="220" y1="544" x2="220" y2="612"/>
+    <line x1="510" y1="544" x2="510" y2="612"/>
+    <line x1="800" y1="544" x2="800" y2="612"/>
+    <line x1="1090" y1="544" x2="1090" y2="612"/>
+    <line x1="1380" y1="544" x2="1380" y2="612"/>
   </g>
+
+  <rect x="90" y="612" width="260" height="92" rx="14" fill="#fef2f2" stroke="#fca5a5" stroke-width="2"/>
+  <text x="112" y="642" font-size="13" font-weight="700" fill="#b91c1c" letter-spacing="0.6">IF SOMETHING IS WRONG</text>
+  <text x="112" y="667" font-size="14" fill="#7f1d1d">A clear message is shown.</text>
+  <text x="112" y="687" font-size="14" fill="#7f1d1d">Nothing crashes.</text>
+
+  <rect x="380" y="612" width="1130" height="92" rx="14" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+  <g stroke="#fcd34d" stroke-width="1.5">
+    <line x1="655" y1="626" x2="655" y2="690"/>
+    <line x1="945" y1="626" x2="945" y2="690"/>
+    <line x1="1235" y1="626" x2="1235" y2="690"/>
+  </g>
+  <g>
+    <text x="402" y="642" font-size="13" font-weight="700" fill="#b45309" letter-spacing="0.6">HUGGING FACE MODEL</text>
+    <text x="402" y="667" font-size="14" fill="#78350f">papluca / xlm-roberta-base-</text>
+    <text x="402" y="687" font-size="14" fill="#78350f">language-detection</text>
+
+    <text x="692" y="642" font-size="13" font-weight="700" fill="#b45309" letter-spacing="0.6">HUGGING FACE MODEL</text>
+    <text x="692" y="667" font-size="14" fill="#78350f">cardiffnlp / twitter-roberta-</text>
+    <text x="692" y="687" font-size="14" fill="#78350f">base-sentiment-latest</text>
+
+    <text x="982" y="642" font-size="13" font-weight="700" fill="#b45309" letter-spacing="0.6">HUGGING FACE MODEL</text>
+    <text x="982" y="667" font-size="14" fill="#78350f">MoritzLaurer / deberta-v3-</text>
+    <text x="982" y="687" font-size="14" fill="#78350f">base-zeroshot-v2.0</text>
+
+    <text x="1272" y="642" font-size="13" font-weight="700" fill="#b45309" letter-spacing="0.6">HUGGING FACE MODEL</text>
+    <text x="1272" y="667" font-size="14" fill="#78350f">sshleifer /</text>
+    <text x="1272" y="687" font-size="14" fill="#78350f">distilbart-cnn-12-6</text>
+  </g>
+  <text x="1510" y="728" font-size="13" text-anchor="end" fill="#92400e">Four free, pre-built models, pinned to exact versions. They run on a GPU when one is free, and on the CPU when not.</text>
+
+  <!-- ============ how it is built and shipped ============ -->
+  <line x1="60" y1="770" x2="1540" y2="770" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="60" y="812" font-size="13" font-weight="700" fill="#64748b" letter-spacing="0.6">BEHIND THE SCENES  ·  HOW IT IS BUILT AND SHIPPED</text>
+
+  <g>
+    <rect x="60" y="836" width="252" height="88" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="82" y="870" font-size="17" font-weight="700" fill="#0f172a">Write clean code</text>
+    <text x="82" y="893" font-size="13" fill="#64748b">small modules; each function</text>
+    <text x="82" y="910" font-size="13" fill="#64748b">states what it needs and returns</text>
+
+    <rect x="367" y="836" width="252" height="88" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="389" y="870" font-size="17" font-weight="700" fill="#0f172a">Test it</text>
+    <text x="389" y="893" font-size="13" fill="#64748b">118 unit tests with PyTest,</text>
+    <text x="389" y="910" font-size="13" fill="#64748b">plus real-model and live checks</text>
+
+    <rect x="674" y="836" width="252" height="88" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="696" y="870" font-size="17" font-weight="700" fill="#0f172a">Commit to Git</text>
+    <text x="696" y="893" font-size="13" fill="#64748b">small commits on GitHub,</text>
+    <text x="696" y="910" font-size="13" fill="#64748b">no secrets in the code</text>
+
+    <rect x="981" y="836" width="252" height="88" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="1003" y="870" font-size="17" font-weight="700" fill="#0f172a">Check automatically</text>
+    <text x="1003" y="893" font-size="13" fill="#64748b">GitHub Actions runs every</text>
+    <text x="1003" y="910" font-size="13" fill="#64748b">test on every push</text>
+
+    <rect x="1288" y="836" width="252" height="88" rx="14" fill="#0f172a"/>
+    <text x="1310" y="870" font-size="17" font-weight="700" fill="#ffffff">Go live</text>
+    <text x="1310" y="893" font-size="13" fill="#cbd5e1">both pages deploy on their</text>
+    <text x="1310" y="910" font-size="13" fill="#cbd5e1">own, only if every check passes</text>
+  </g>
+  <g stroke="#94a3b8" stroke-width="3">
+    <line x1="312" y1="880" x2="362" y2="880" marker-end="url(#arrow-soft)"/>
+    <line x1="619" y1="880" x2="669" y2="880" marker-end="url(#arrow-soft)"/>
+    <line x1="926" y1="880" x2="976" y2="880" marker-end="url(#arrow-soft)"/>
+    <line x1="1233" y1="880" x2="1283" y2="880" marker-end="url(#arrow-soft)"/>
+  </g>
+
+  <text x="60" y="968" font-size="13" fill="#94a3b8">Blue: the pages.  Green: the logic and the three SCD techniques.  Amber: Hugging Face models.  Red: error handling.  Every tool and model is free.</text>
 </svg>
