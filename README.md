@@ -137,7 +137,8 @@ set RUN_INTEGRATION=1 && pytest -m integration      # PowerShell: $env:RUN_INTEG
 ## Deployment
 
 The app runs as a Gradio Space on Hugging Face ZeroGPU hardware (free for personal
-accounts). `ci.yml` syncs `main` to the Space after the unit tests and the real-model
+accounts). The models run on the CPU by default, about 1 to 4 seconds per
+review; setting `FEEDBACK_USE_GPU=1` on the Space switches to GPU first with CPU fallback. `ci.yml` syncs `main` to the Space after the unit tests and the real-model
 tests pass. It uses two
 repository settings on GitHub:
 
