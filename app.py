@@ -20,6 +20,7 @@ from feedbacklens import (
     build_default_analyzer,
     config,
 )
+from feedbacklens.serialize import batch_to_dict, report_to_dict
 from feedbacklens.validation import parse_labels, split_reviews, validate_text
 from views import (
     batch_rows,
@@ -141,30 +142,58 @@ def with_cpu_fallback(on_gpu, on_cpu, *args):
     return (*on_cpu(analyzer, *args), False)
 
 
-def analyze_single(text: str, topics: str, include_summary: bool) -> str:
-    """Validate first (instant, no GPU), then run the models. Returns result HTML."""
+def _single(text: str, topics: str, include_summary: bool):
+    """Validate first (instant, no GPU), then run the models.
+
+    Returns ``(report, error_message, used_cpu_fallback)``.
+    """
     try:
         cleaned = validate_text(text)
         labels = parse_labels(topics)
     except FeedbackLensError as exc:
-        return render_error(exc.user_message)
-    report, error, on_cpu = with_cpu_fallback(
-        _single_on_gpu, _run_single, cleaned, labels, bool(include_summary)
-    )
+        return None, exc.user_message, False
+    return with_cpu_fallback(_single_on_gpu, _run_single, cleaned, labels, bool(include_summary))
+
+
+def _batch(reviews: str, topics: str):
+    try:
+        texts = split_reviews(reviews)
+        labels = parse_labels(topics)
+    except FeedbackLensError as exc:
+        return None, exc.user_message, False
+    return with_cpu_fallback(_batch_on_gpu, _run_batch, texts, labels)
+
+
+# Handlers for the Gradio page: they return HTML.
+
+
+def analyze_single(text: str, topics: str, include_summary: bool) -> str:
+    report, error, on_cpu = _single(text, topics, include_summary)
     return render_error(error) if error else render_report(report, on_cpu)
 
 
 def analyze_many(reviews: str, topics: str) -> tuple[str, list[list]]:
     """Returns ``(summary HTML, table rows)`` for a batch of reviews."""
-    try:
-        texts = split_reviews(reviews)
-        labels = parse_labels(topics)
-    except FeedbackLensError as exc:
-        return render_error(exc.user_message), []
-    batch, error, on_cpu = with_cpu_fallback(_batch_on_gpu, _run_batch, texts, labels)
+    batch, error, on_cpu = _batch(reviews, topics)
     if error:
         return render_error(error), []
     return render_batch_summary(batch, on_cpu), batch_rows(batch)
+
+
+# JSON endpoints for other clients (for example the React front end). Both
+# always answer with ``{"ok": bool, "error": str | None, "used_cpu": bool, "result": ...}``.
+
+
+def api_analyze(text: str, topics: str = TOPICS_TEXT, include_summary: bool = True) -> dict:
+    report, error, on_cpu = _single(text, topics, include_summary)
+    result = None if error else report_to_dict(report)
+    return {"ok": error is None, "error": error, "used_cpu": on_cpu, "result": result}
+
+
+def api_analyze_batch(reviews: str, topics: str = TOPICS_TEXT) -> dict:
+    batch, error, on_cpu = _batch(reviews, topics)
+    result = None if error else batch_to_dict(batch)
+    return {"ok": error is None, "error": error, "used_cpu": on_cpu, "result": result}
 
 
 # ----------------------------------------------------------------------- UI
@@ -293,6 +322,8 @@ def build_demo() -> gr.Blocks:
         with gr.Tab("About"):
             gr.Markdown(ABOUT, elem_classes="fl-about")
         gr.HTML(FOOTER, padding=False)
+        gr.api(api_analyze, api_name="analyze")
+        gr.api(api_analyze_batch, api_name="analyze_batch")
     return demo
 
 

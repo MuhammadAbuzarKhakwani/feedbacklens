@@ -85,3 +85,35 @@ def test_batch_validation_errors_are_shown(fake_app):
 
 def test_stylesheet_and_theme_are_loaded():
     assert ".fl-result" in app.CSS and app.THEME is not None
+
+
+def test_json_api_returns_plain_data(fake_app):
+    import json
+
+    answer = fake_app.api_analyze(LONG_REVIEW, "price, delivery", True)
+    assert answer["ok"] is True and answer["error"] is None and answer["used_cpu"] is False
+    result = answer["result"]
+    assert result["sentiment"]["label"] == "positive"
+    assert [t["label"] for t in result["topics"]] == ["price", "delivery"]
+    assert result["summary"]["text"] == "Great laptop, slow delivery."
+    assert result["words"] == len(LONG_REVIEW.split())
+    assert json.loads(json.dumps(answer)) == answer  # JSON round trip loses nothing
+
+
+def test_json_api_reports_errors_as_data(fake_app):
+    answer = fake_app.api_analyze("", "price, delivery", True)
+    assert answer == {
+        "ok": False,
+        "error": "Please enter some text first.",
+        "used_cpu": False,
+        "result": None,
+    }
+    assert fake_app.api_analyze_batch("", "price, delivery")["ok"] is False
+
+
+def test_json_batch_api(fake_app):
+    answer = fake_app.api_analyze_batch("Good phone\n12345\nGood laptop", "price, delivery")
+    result = answer["result"]
+    assert (result["total"], result["succeeded"], result["failed"]) == (3, 2, 1)
+    assert result["items"][1]["report"] is None and "no words" in result["items"][1]["error"]
+    assert result["items"][0]["report"]["sentiment"]["label"] == "positive"
