@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install test tools
+        # The unit tests use fake models, so torch/transformers are not needed here.
+        run: pip install pytest pytest-cov ruff
+      - name: Lint
+        run: ruff check .
+      - name: Unit tests with coverage
+        run: pytest --cov --cov-report=term-missing --cov-fail-under=80
+
+  deploy:
+    # Publish to the Hugging Face Space only after the tests pass on main.
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.HF_SPACE_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: huggingface/hub-sync@v0.4.0
+        with:
+          github_repo_id: ${{ github.repository }}
+          huggingface_repo_id: ${{ vars.HF_SPACE_ID }}
+          hf_token: ${{ secrets.HF_TOKEN }}
