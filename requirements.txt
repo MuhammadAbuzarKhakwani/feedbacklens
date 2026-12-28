@@ -1,0 +1,7 @@
+# Runtime dependencies (also read by Hugging Face Spaces).
+# Gradio itself is pinned by sdk_version in README.md when running on Spaces.
+gradio>=6.34,<7
+transformers>=5.27,<6
+torch>=2.8
+sentencepiece>=0.2
+protobuf>=5

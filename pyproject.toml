@@ -1,0 +1,28 @@
+[project]
+name = "feedbacklens"
+version = "1.0.0"
+description = "Sentiment, topic and summary analysis of customer feedback with Hugging Face models."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+markers = [
+    "integration: runs the real Hugging Face models (slow, needs downloads); enable with RUN_INTEGRATION=1",
+]
+
+[tool.coverage.run]
+source = ["feedbacklens"]
+branch = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["RUF001"]  # non-Latin sample text in tests is intentional
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]  # assert is how pytest works
