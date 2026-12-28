@@ -311,10 +311,15 @@ def build_default_analyzer(
 
     Models are downloaded and loaded lazily, on first use or on ``warm_up()``.
     """
+    pinned = config.MODEL_REVISIONS.get
     return FeedbackAnalyzer(
-        sentiment_model=HFTextClassifier(config.SENTIMENT_MODEL, device),
-        topic_model=HFZeroShotClassifier(config.TOPIC_MODEL, device),
-        summarizer=HFSummarizer(config.SUMMARY_MODEL, device),
-        language_model=HFTextClassifier(config.LANGUAGE_MODEL, device),
+        sentiment_model=HFTextClassifier(
+            config.SENTIMENT_MODEL, device, pinned(config.SENTIMENT_MODEL)
+        ),
+        topic_model=HFZeroShotClassifier(config.TOPIC_MODEL, device, pinned(config.TOPIC_MODEL)),
+        summarizer=HFSummarizer(config.SUMMARY_MODEL, device, pinned(config.SUMMARY_MODEL)),
+        language_model=HFTextClassifier(
+            config.LANGUAGE_MODEL, device, pinned(config.LANGUAGE_MODEL)
+        ),
         settings=settings,
     )

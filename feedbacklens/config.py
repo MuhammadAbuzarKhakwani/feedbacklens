@@ -14,6 +14,18 @@ TOPIC_MODEL = "MoritzLaurer/deberta-v3-base-zeroshot-v2.0"  # MIT
 SUMMARY_MODEL = "sshleifer/distilbart-cnn-12-6"  # Apache-2.0
 LANGUAGE_MODEL = "papluca/xlm-roberta-base-language-detection"  # MIT
 
+# Each model is pinned to an exact commit so results are reproducible and a
+# changed upstream repository cannot silently alter (or break) the application.
+# The summarisation model is pinned to the commit that ships safetensors
+# weights: its main branch only has a legacy pickle file, which current PyTorch
+# refuses to load because unpickling can execute arbitrary code.
+MODEL_REVISIONS: dict[str, str] = {
+    SENTIMENT_MODEL: "3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7",
+    TOPIC_MODEL: "8e7e5af5983a0ddb1a5b45a38b129ab69e2258e8",
+    SUMMARY_MODEL: "e9f0c28b06171c3fc52cd02cc8481cb7350fd32e",
+    LANGUAGE_MODEL: "9865598389ca9d95637462f743f683b51d75b87b",
+}
+
 DEFAULT_TOPICS: tuple[str, ...] = (
     "product quality",
     "price",

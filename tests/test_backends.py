@@ -70,3 +70,44 @@ def test_fakes_and_real_backends_share_the_same_interfaces():
     assert isinstance(HFTextClassifier("some/model"), TextClassifier)
     assert isinstance(HFZeroShotClassifier("some/model"), ZeroShotClassifier)
     assert isinstance(HFSummarizer("some/model"), Summarizer)
+
+
+def test_every_default_model_is_pinned_to_a_full_commit_hash():
+    from feedbacklens import build_default_analyzer, config
+
+    analyzer = build_default_analyzer(device="cpu")
+    backends = (
+        analyzer._sentiment_model,
+        analyzer._topic_model,
+        analyzer._summarizer,
+        analyzer._language_model,
+    )
+    for backend in backends:
+        assert backend.revision == config.MODEL_REVISIONS[backend.model_id]
+        assert len(backend.revision) == 40
+        assert all(ch in "0123456789abcdef" for ch in backend.revision)
+
+
+def test_pinned_revision_is_passed_to_the_loader(monkeypatch):
+    seen = []
+
+    class FakeModel:
+        def to(self, device):
+            return self
+
+        def eval(self):
+            return self
+
+    def record(model_id, revision=None):
+        seen.append((model_id, revision))
+        return FakeModel()
+
+    fake = types.ModuleType("transformers")
+    fake.AutoTokenizer = types.SimpleNamespace(from_pretrained=record)
+    fake.AutoModelForSeq2SeqLM = types.SimpleNamespace(from_pretrained=record)
+    monkeypatch.setitem(sys.modules, "transformers", fake)
+
+    backend = HFSummarizer("some/model", device="cpu", revision="a" * 40)
+    backend.load()
+    assert backend.is_loaded
+    assert seen == [("some/model", "a" * 40)] * 2

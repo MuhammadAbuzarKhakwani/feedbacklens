@@ -83,11 +83,14 @@ class _HFModel:
 
     _auto_class_name = "AutoModel"
 
-    def __init__(self, model_id: str, device: str | None = None) -> None:
+    def __init__(
+        self, model_id: str, device: str | None = None, revision: str | None = None
+    ) -> None:
         if not isinstance(model_id, str) or not model_id.strip():
             raise ValueError("model_id must be a non-empty string")
         self.model_id = model_id
         self.device = device
+        self.revision = revision  # exact commit to load; None means the latest
         self._model: Any = None
         self._tokenizer: Any = None
         self._lock = threading.Lock()
@@ -110,8 +113,10 @@ class _HFModel:
                 import transformers
 
                 auto_class = getattr(transformers, self._auto_class_name)
-                tokenizer = transformers.AutoTokenizer.from_pretrained(self.model_id)
-                model = auto_class.from_pretrained(self.model_id)
+                tokenizer = transformers.AutoTokenizer.from_pretrained(
+                    self.model_id, revision=self.revision
+                )
+                model = auto_class.from_pretrained(self.model_id, revision=self.revision)
                 self.device = resolve_device(self.device)
                 model.to(self.device)
                 model.eval()
@@ -163,9 +168,10 @@ class HFZeroShotClassifier(_HFModel):
         self,
         model_id: str,
         device: str | None = None,
+        revision: str | None = None,
         hypothesis_template: str = "This feedback is about {}.",
     ) -> None:
-        super().__init__(model_id, device)
+        super().__init__(model_id, device, revision)
         if "{}" not in hypothesis_template:
             raise ValueError("hypothesis_template must contain '{}'")
         self.hypothesis_template = hypothesis_template
