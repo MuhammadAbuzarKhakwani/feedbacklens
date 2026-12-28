@@ -103,7 +103,8 @@ set RUN_INTEGRATION=1 && pytest -m integration      # PowerShell: $env:RUN_INTEG
 ## Deployment
 
 The app runs as a Gradio Space on Hugging Face ZeroGPU hardware (free for personal
-accounts). `ci.yml` syncs `main` to the Space after the tests pass. It needs two
+accounts). `ci.yml` syncs `main` to the Space after the unit tests and the real-model
+tests pass. It needs two
 repository settings on GitHub:
 
 - variable `HF_SPACE_ID`, for example `your-username/feedbacklens`
