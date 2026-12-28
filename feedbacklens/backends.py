@@ -12,6 +12,7 @@ importing this package (for example in unit tests) stays fast.
 from __future__ import annotations
 
 import logging
+import re
 import threading
 from typing import Any, Protocol, runtime_checkable
 
@@ -51,6 +52,14 @@ class Summarizer(Protocol):
         the input exceeded the model's context window and was cut.
         """
         ...
+
+
+_SPACE_BEFORE_PUNCTUATION = re.compile(r"\s+([.,;:!?])")
+
+
+def tidy_spacing(text: str) -> str:
+    """Remove the stray space some models emit before punctuation ("days ." -> "days.")."""
+    return _SPACE_BEFORE_PUNCTUATION.sub(r"\1", " ".join(text.split()))
 
 
 def resolve_device(preferred: str | None = None) -> str:
@@ -218,8 +227,8 @@ class HFSummarizer(_HFModel):
                     no_repeat_ngram_size=3,
                     early_stopping=True,
                 )
-            summary = self._tokenizer.decode(output[0], skip_special_tokens=True).strip()
-            return summary, token_count > limit
+            summary = self._tokenizer.decode(output[0], skip_special_tokens=True)
+            return tidy_spacing(summary), token_count > limit
         except Exception as exc:
             logger.exception("Inference failed for %s", self.model_id)
             raise ModelInferenceError() from exc

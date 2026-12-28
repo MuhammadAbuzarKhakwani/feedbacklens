@@ -17,6 +17,7 @@ from feedbacklens.backends import (
     TextClassifier,
     ZeroShotClassifier,
     resolve_device,
+    tidy_spacing,
 )
 
 
@@ -33,6 +34,11 @@ def test_hypothesis_template_needs_a_placeholder():
 
 def test_models_are_not_loaded_until_needed():
     assert HFSummarizer("some/model").is_loaded is False
+
+
+def test_tidy_spacing_fixes_space_before_punctuation():
+    raw = " The battery lasts for days .  Delivery was slow , sadly ! "
+    assert tidy_spacing(raw) == "The battery lasts for days. Delivery was slow, sadly!"
 
 
 def test_explicit_device_is_respected():
