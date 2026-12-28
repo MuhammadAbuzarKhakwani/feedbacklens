@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,9 +26,35 @@ jobs:
       - name: Unit tests with coverage
         run: pytest --cov --cov-report=term-missing --cov-fail-under=80
 
-  deploy:
-    # Publish to the Hugging Face Space only after the tests pass on main.
+  integration:
+    # End-to-end tests against the real Hugging Face models (about 3 GB, CPU only).
     needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Cache downloaded models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-models-${{ hashFiles('feedbacklens/config.py') }}
+      - name: Install runtime (CPU build of PyTorch)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "transformers>=5.27,<6" sentencepiece protobuf pytest
+      - name: Integration tests with the real models
+        env:
+          RUN_INTEGRATION: "1"
+        run: pytest -m integration -v --durations=5
+
+  deploy:
+    # Publish to the Hugging Face Space only after all tests pass on main.
+    needs: [test, integration]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.HF_SPACE_ID != ''
     runs-on: ubuntu-latest
     steps:
