@@ -21,6 +21,7 @@ from feedbacklens import (
     build_default_analyzer,
     config,
 )
+from feedbacklens.validation import parse_labels, split_reviews, validate_text
 
 try:  # Hugging Face ZeroGPU: borrow a GPU only while a request is running.
     import spaces
@@ -125,28 +126,63 @@ def format_batch(batch: BatchReport) -> tuple[list[list], dict[str, float], str]
 # ----------------------------------------------------------------- handlers
 
 
+UNEXPECTED = "Unexpected error. Please try again."
+
+
+def format_error(message: str) -> str:
+    return f"### ⚠️ {message}"
+
+
+# The two functions below are the only ones that need a GPU. They return
+# ``(result, error_message)`` instead of raising, so an error crosses the GPU
+# worker boundary as plain data.
+
+
 @gpu
-def analyze_single(text: str, topics: str, include_summary: bool):
+def _analyze_on_gpu(text: str, labels: tuple[str, ...], include_summary: bool):
     try:
-        report = analyzer.analyze(text, topics, include_summary=include_summary)
+        return analyzer.analyze(text, labels, include_summary=include_summary), None
     except FeedbackLensError as exc:
-        raise gr.Error(exc.user_message) from exc
-    except Exception as exc:  # last line of defence: never show a stack trace
-        logger.exception("Unexpected error in analyze_single")
-        raise gr.Error("Unexpected error. Please try again.") from exc
+        return None, exc.user_message
+    except Exception:  # last line of defence: never show a stack trace
+        logger.exception("Unexpected error during analysis")
+        return None, UNEXPECTED
+
+
+@gpu
+def _analyze_batch_on_gpu(reviews: list[str], labels: tuple[str, ...]):
+    try:
+        return analyzer.analyze_batch(reviews, labels), None
+    except FeedbackLensError as exc:
+        return None, exc.user_message
+    except Exception:
+        logger.exception("Unexpected error during batch analysis")
+        return None, UNEXPECTED
+
+
+def analyze_single(text: str, topics: str, include_summary: bool):
+    """Validate first (instant, no GPU), then run the models."""
+    try:
+        cleaned = validate_text(text)
+        labels = parse_labels(topics)
+    except FeedbackLensError as exc:
+        return None, None, "", format_error(exc.user_message)
+    report, error = _analyze_on_gpu(cleaned, labels, bool(include_summary))
+    if error:
+        return None, None, "", format_error(error)
     summary = report.summary.summary if report.summary else ""
     return report.sentiment.scores, report.topics.scores, summary, format_details(report)
 
 
-@gpu
 def analyze_many(reviews: str, topics: str):
     try:
-        batch = analyzer.analyze_batch(reviews, topics)
+        texts = split_reviews(reviews)
+        labels = parse_labels(topics)
     except FeedbackLensError as exc:
-        raise gr.Error(exc.user_message) from exc
-    except Exception as exc:
-        logger.exception("Unexpected error in analyze_many")
-        raise gr.Error("Unexpected error. Please try again.") from exc
+        return [], None, format_error(exc.user_message)
+    batch, error = _analyze_batch_on_gpu(texts, labels)
+    if error:
+        return [], None, format_error(error)
     return format_batch(batch)
 
 
