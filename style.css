@@ -296,3 +296,24 @@
 .gradio-container .fl-table td span {
   font-family: var(--font) !important;
 }
+
+/* Gradio's .prose rules set their own heading and paragraph styles with high
+   specificity; these few values must win for the panel to read as designed. */
+.gradio-container .fl-section h3 {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--body-text-color-subdued) !important;
+  margin: 0 0 10px !important;
+}
+.gradio-container .fl-verdict-sub,
+.gradio-container .fl-meta,
+.gradio-container .fl-footer,
+.gradio-container .fl-header p,
+.gradio-container .fl-facts dt,
+.gradio-container .fl-bar-value {
+  color: var(--body-text-color-subdued) !important;
+}
+.gradio-container .fl-note {
+  color: var(--body-text-color-subdued) !important;
+  font-size: 13px !important;
+}

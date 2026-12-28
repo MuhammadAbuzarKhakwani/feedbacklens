@@ -131,7 +131,11 @@ def _batch_on_gpu(reviews: list[str], labels: tuple[str, ...]):
 def with_cpu_fallback(on_gpu, on_cpu, *args):
     """Try the GPU first; if none can be had (quota used up, queue full), use the CPU.
 
-    Returns ``(result, error_message, used_cpu_fallback)``.
+    Precondition:  ``on_gpu(*args)`` and ``on_cpu(engine, *args)`` both return
+                   ``(result, error_message)`` and do not raise for ordinary
+                   failures.
+    Postcondition: returns ``(result, error_message, used_cpu_fallback)``; the
+                   flag is True only when the GPU call itself raised.
     """
     if ON_ZEROGPU:
         try:
@@ -168,6 +172,12 @@ def _batch(reviews: str, topics: str):
 
 
 def analyze_single(text: str, topics: str, include_summary: bool) -> str:
+    """Handler for the Analyse button.
+
+    Precondition:  none; any input is accepted and validated here.
+    Postcondition: returns one HTML fragment, either a rendered report or an
+                   error alert. Never raises and never returns a stale result.
+    """
     report, error, on_cpu = _single(text, topics, include_summary)
     return render_error(error) if error else render_report(report, on_cpu)
 
@@ -185,12 +195,19 @@ def analyze_many(reviews: str, topics: str) -> tuple[str, list[list]]:
 
 
 def api_analyze(text: str, topics: str = TOPICS_TEXT, include_summary: bool = True) -> dict:
+    """JSON endpoint ``/analyze``.
+
+    Precondition:  none; any input is accepted and validated here.
+    Postcondition: the envelope described above, with ``result`` set exactly
+                   when ``ok`` is true. Never raises.
+    """
     report, error, on_cpu = _single(text, topics, include_summary)
     result = None if error else report_to_dict(report)
     return {"ok": error is None, "error": error, "used_cpu": on_cpu, "result": result}
 
 
 def api_analyze_batch(reviews: str, topics: str = TOPICS_TEXT) -> dict:
+    """JSON endpoint ``/analyze_batch``: one review per line. Same contract as ``api_analyze``."""
     batch, error, on_cpu = _batch(reviews, topics)
     result = None if error else batch_to_dict(batch)
     return {"ok": error is None, "error": error, "used_cpu": on_cpu, "result": result}

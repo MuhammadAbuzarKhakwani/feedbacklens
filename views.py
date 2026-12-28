@@ -43,7 +43,10 @@ def _notes(notes: list[str]) -> str:
 
 
 def render_placeholder() -> str:
-    """Shown in the result panel before the first analysis."""
+    """Shown in the result panel before the first analysis.
+
+    Postcondition: a constant, self-contained HTML fragment with no user data.
+    """
     return (
         '<div class="fl-empty">'
         '<p class="fl-empty-title">No analysis yet</p>'
@@ -53,7 +56,12 @@ def render_placeholder() -> str:
 
 
 def render_error(message: str) -> str:
-    """Postcondition: the message is escaped and wrapped in an alert region."""
+    """Render an error message.
+
+    Precondition:  ``message`` is a str (it may contain user input).
+    Postcondition: the message is HTML-escaped and wrapped in a ``role="alert"``
+                   region; no other markup from ``message`` survives.
+    """
     return (
         '<div class="fl-alert" role="alert">'
         '<p class="fl-alert-title">This text could not be analysed</p>'
@@ -63,7 +71,13 @@ def render_error(message: str) -> str:
 
 
 def render_report(report: AnalysisReport, used_cpu_fallback: bool = False) -> str:
-    """Render one analysis: verdict, key facts, score bars and the summary."""
+    """Render one analysis: verdict, key facts, score bars and the summary.
+
+    Precondition:  ``report`` satisfies the invariants of :class:`AnalysisReport`.
+    Postcondition: one HTML fragment with one bar per sentiment score and per
+                   topic; a Summary section exactly when ``report.summary`` is
+                   set; every user-derived string HTML-escaped.
+    """
     sentiment = report.sentiment
     tone = sentiment.label if sentiment.label in SENTIMENT_ORDER else "neutral"
     words = count_words(report.text)
@@ -111,7 +125,12 @@ def render_report(report: AnalysisReport, used_cpu_fallback: bool = False) -> st
 
 
 def render_batch_summary(batch: BatchReport, used_cpu_fallback: bool = False) -> str:
-    """Headline numbers for a batch: how many analysed, sentiment split, top topic."""
+    """Headline numbers for a batch: how many analysed, sentiment split, top topic.
+
+    Precondition:  ``batch`` satisfies the invariants of :class:`BatchReport`.
+    Postcondition: sentiment shares are fractions of the *successful* reviews
+                   (0% each when none succeeded, never a division by zero).
+    """
     total = batch.succeeded
     tiles = [("Analysed", f"{batch.succeeded} of {len(batch.items)}", "accent")]
     for name in SENTIMENT_ORDER:
@@ -139,7 +158,12 @@ def render_batch_summary(batch: BatchReport, used_cpu_fallback: bool = False) ->
 
 
 def batch_rows(batch: BatchReport) -> list[list]:
-    """Table rows for a batch: one per review, in input order."""
+    """Table rows for a batch.
+
+    Postcondition: exactly one row per review, in input order, each with six
+                   cells; previews are at most 88 characters; a failed review
+                   carries its error message in the last cell.
+    """
     rows = []
     for item in batch.items:
         preview = item.text if len(item.text) <= 90 else item.text[:87] + "…"
