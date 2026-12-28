@@ -77,7 +77,8 @@ pytest --cov          # unit tests with coverage
 ruff check .          # lint, including security rules (flake8-bandit)
 ```
 
-To also run the real models end to end (slow, needs the model downloads):
+GitHub Actions also runs five end-to-end tests against the real models on every push.
+To run them yourself (slow, downloads about 3 GB of models):
 
 ```bash
 set RUN_INTEGRATION=1 && pytest -m integration      # PowerShell: $env:RUN_INTEGRATION=1
@@ -95,6 +96,7 @@ set RUN_INTEGRATION=1 && pytest -m integration      # PowerShell: $env:RUN_INTEG
 | Non-English text | `UnsupportedLanguageError` naming the detected language |
 | Fewer than 2 / more than 8 topics, odd characters in topics | `InvalidLabelsError` |
 | Model cannot be downloaded or loaded | `ModelLoadError` |
+| Upstream model repository changes | No effect: every model is pinned to an exact commit |
 | Model crashes or returns malformed output | `ModelInferenceError`, details logged, not shown |
 | One bad review inside a batch | Reported on its own row; the rest still run |
 
