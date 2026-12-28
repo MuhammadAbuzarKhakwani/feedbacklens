@@ -9,3 +9,4 @@ htmlcov/
 flagged/
 .env
 *.log
+~$*
