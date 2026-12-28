@@ -66,6 +66,9 @@ inject fake models and need no downloads.
 
 ## Two interfaces, one backend
 
+- Gradio app: https://huggingface.co/spaces/Johnthedon/feedbacklens
+- React app: https://muhammadabuzarkhakwani.github.io/feedbacklens/
+
 The Gradio app is the main interface and also serves a small JSON API (`/analyze` and
 `/analyze_batch`). The React app in `web/` is a second interface built on that API, using
 [Motion](https://motion.dev) for transitions and four light [React Bits](https://reactbits.dev)
