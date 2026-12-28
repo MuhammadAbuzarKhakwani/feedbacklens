@@ -13,7 +13,7 @@ markers = [
 ]
 
 [tool.coverage.run]
-source = ["feedbacklens"]
+source = ["feedbacklens", "views"]
 branch = true
 
 [tool.ruff]

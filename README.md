@@ -46,6 +46,8 @@ GitHub Actions.
 
 ```
 app.py                    Gradio user interface (presentation only)
+views.py                  HTML rendering of results (pure functions, unit tested)
+style.css                 Interface styles for light and dark mode
 feedbacklens/             SCD logic, no UI code
   analyzer.py             FeedbackAnalyzer: the public API, with pre/postconditions
   backends.py             Model interfaces + Hugging Face implementations

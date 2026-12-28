@@ -7,6 +7,7 @@ from conftest import LONG_REVIEW
 
 pytest.importorskip("gradio")
 import app
+from views import CPU_NOTE
 
 
 @pytest.fixture
@@ -19,13 +20,11 @@ def fake_app(monkeypatch, make_analyzer):
     return app
 
 
-def test_single_review_returns_scores_summary_and_details(fake_app):
-    outputs = fake_app.analyze_single(LONG_REVIEW, "price, delivery", True)
-    sentiment, topics, summary, details = outputs
-    assert max(sentiment, key=sentiment.get) == "positive"
-    assert set(topics) == {"price", "delivery"}
-    assert summary == "Great laptop, slow delivery."
-    assert "Positive" in details and "English" in details and "CPU" not in details
+def test_single_review_renders_a_result(fake_app):
+    html = fake_app.analyze_single(LONG_REVIEW, "price, delivery", True)
+    assert 'class="fl-verdict fl-positive"' in html
+    assert "Great laptop, slow delivery." in html
+    assert CPU_NOTE not in html and 'role="alert"' not in html
 
 
 @pytest.mark.parametrize(
@@ -36,10 +35,10 @@ def test_single_review_returns_scores_summary_and_details(fake_app):
         ("A fine product.", "price", "at least 2"),
     ],
 )
-def test_invalid_input_clears_results_and_shows_the_reason(fake_app, text, topics, fragment):
-    sentiment, topic_scores, summary, details = fake_app.analyze_single(text, topics, True)
-    assert (sentiment, topic_scores, summary) == (None, None, "")
-    assert fragment in details
+def test_invalid_input_replaces_the_result_with_the_reason(fake_app, text, topics, fragment):
+    html = fake_app.analyze_single(text, topics, True)
+    assert 'role="alert"' in html and fragment in html
+    assert "fl-verdict" not in html  # no stale result is shown next to the error
 
 
 def test_falls_back_to_cpu_when_no_gpu_can_be_had(fake_app, monkeypatch):
@@ -50,13 +49,11 @@ def test_falls_back_to_cpu_when_no_gpu_can_be_had(fake_app, monkeypatch):
     monkeypatch.setattr(app, "_single_on_gpu", no_gpu)
     monkeypatch.setattr(app, "_batch_on_gpu", no_gpu)
 
-    sentiment, _, _, details = app.analyze_single("The product is great.", "price, delivery", True)
-    assert max(sentiment, key=sentiment.get) == "positive"
-    assert app.CPU_NOTE in details
+    html = app.analyze_single("The product is great.", "price, delivery", True)
+    assert "fl-positive" in html and CPU_NOTE in html
 
-    rows, share, overview = app.analyze_many("Good phone\nGood laptop", "price, delivery")
-    assert len(rows) == 2 and share == {"positive": 1.0}
-    assert app.CPU_NOTE in overview
+    summary, rows = app.analyze_many("Good phone\nGood laptop", "price, delivery")
+    assert len(rows) == 2 and "2 of 2" in summary and CPU_NOTE in summary
 
 
 def test_gpu_result_is_used_when_available(fake_app, monkeypatch):
@@ -68,19 +65,23 @@ def test_gpu_result_is_used_when_available(fake_app, monkeypatch):
 
     monkeypatch.setattr(app, "ON_ZEROGPU", True)
     monkeypatch.setattr(app, "_single_on_gpu", on_gpu)
-    *_, details = app.analyze_single("The product is great.", "price, delivery", True)
+    html = app.analyze_single("The product is great.", "price, delivery", True)
     assert calls == ["The product is great."]
-    assert app.CPU_NOTE not in details
+    assert CPU_NOTE not in html
 
 
 def test_batch_reports_bad_rows_without_stopping(fake_app):
-    reviews = "Good phone\n12345\nGood laptop"
-    rows, share, overview = fake_app.analyze_many(reviews, "price, delivery")
-    assert [row[-1] == "ok" for row in rows] == [True, False, True]
-    assert "2 of 3" in overview and "1 could not" in overview
-    assert share == {"positive": 1.0}
+    summary, rows = fake_app.analyze_many("Good phone\n12345\nGood laptop", "price, delivery")
+    assert [row[-1] == "Analysed" for row in rows] == [True, False, True]
+    assert "2 of 3" in summary and "1 review could not be analysed" in summary
 
 
 def test_batch_validation_errors_are_shown(fake_app):
-    assert "at least one review" in fake_app.analyze_many("", "price, delivery")[2]
-    assert "Too many reviews" in fake_app.analyze_many("\n".join(["ok then"] * 26), "a, b")[2]
+    summary, rows = fake_app.analyze_many("", "price, delivery")
+    assert "at least one review" in summary and rows == []
+    summary, rows = fake_app.analyze_many("\n".join(["ok then"] * 26), "a, b")
+    assert "Too many reviews" in summary and rows == []
+
+
+def test_stylesheet_and_theme_are_loaded():
+    assert ".fl-result" in app.CSS and app.THEME is not None

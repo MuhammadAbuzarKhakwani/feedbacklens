@@ -1,0 +1,297 @@
+/* FeedbackLens interface styles.
+   Colours come from Gradio's theme variables so light and dark mode both work;
+   only the three sentiment colours are fixed. */
+
+:root {
+  --fl-positive: #15803d;
+  --fl-neutral: #64748b;
+  --fl-negative: #b91c1c;
+  --fl-accent: #2563eb;
+}
+.dark {
+  --fl-positive: #4ade80;
+  --fl-neutral: #94a3b8;
+  --fl-negative: #f87171;
+  --fl-accent: #60a5fa;
+}
+
+.gradio-container {
+  max-width: 1120px !important;
+  margin: 0 auto !important;
+  padding: 24px 20px 8px !important;
+}
+
+/* ---------- header ---------- */
+.fl-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-color-primary);
+  margin-bottom: 4px;
+}
+.fl-header h1 {
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin: 0;
+  color: var(--body-text-color);
+}
+.fl-header p {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--body-text-color-subdued);
+  max-width: 60ch;
+}
+.fl-header nav {
+  display: flex;
+  gap: 18px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.fl-header nav a {
+  color: var(--body-text-color-subdued);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.fl-header nav a:hover {
+  color: var(--body-text-color);
+  border-bottom-color: currentColor;
+}
+
+/* ---------- result panel ---------- */
+/* Gradio puts the class on the block and on its inner wrapper: style the block only. */
+.block.fl-panel {
+  border: 1px solid var(--border-color-primary) !important;
+  border-radius: 10px !important;
+  background: var(--block-background-fill) !important;
+  padding: 20px 22px !important;
+  min-height: 420px;
+}
+.fl-result p,
+.fl-empty p,
+.fl-alert p {
+  margin: 0;
+}
+
+.fl-empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 360px;
+  text-align: center;
+  color: var(--body-text-color-subdued);
+  font-size: 14px;
+  gap: 6px;
+}
+.fl-empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--body-text-color);
+}
+
+.fl-alert {
+  border: 1px solid color-mix(in srgb, var(--fl-negative) 45%, transparent);
+  background: color-mix(in srgb, var(--fl-negative) 8%, transparent);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 14px;
+  color: var(--body-text-color);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fl-alert-title {
+  font-weight: 600;
+  color: var(--fl-negative);
+}
+
+.fl-verdict {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.fl-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--fl-accent);
+}
+.fl-verdict.fl-positive .fl-dot, .fl-dot.fl-positive { background: var(--fl-positive); }
+.fl-verdict.fl-neutral .fl-dot, .fl-dot.fl-neutral { background: var(--fl-neutral); }
+.fl-verdict.fl-negative .fl-dot, .fl-dot.fl-negative { background: var(--fl-negative); }
+.fl-verdict-label {
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--body-text-color);
+}
+.fl-verdict-sub {
+  font-size: 14px;
+  color: var(--body-text-color-subdued);
+  margin-top: 2px !important;
+}
+
+.fl-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-color-primary);
+  border-bottom: 1px solid var(--border-color-primary);
+}
+.fl-facts dt {
+  font-size: 12px;
+  color: var(--body-text-color-subdued);
+  margin-bottom: 2px;
+}
+.fl-facts dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--body-text-color);
+  overflow-wrap: anywhere;
+}
+
+.fl-section {
+  margin-top: 20px;
+}
+.fl-section h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--body-text-color-subdued);
+  margin: 0 0 10px;
+}
+
+.fl-bar {
+  display: grid;
+  grid-template-columns: minmax(96px, 34%) 1fr 44px;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  padding: 4px 0;
+  color: var(--body-text-color);
+}
+.fl-bar-label {
+  overflow-wrap: anywhere;
+}
+.fl-bar-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border-color-primary);
+  overflow: hidden;
+}
+.fl-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--fl-accent);
+}
+.fl-bar-fill.fl-positive { background: var(--fl-positive); }
+.fl-bar-fill.fl-neutral { background: var(--fl-neutral); }
+.fl-bar-fill.fl-negative { background: var(--fl-negative); }
+.fl-bar-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--body-text-color-subdued);
+}
+
+.fl-summary {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--body-text-color);
+}
+.fl-meta {
+  margin-top: 8px !important;
+  font-size: 13px;
+  color: var(--body-text-color-subdued);
+}
+.fl-note {
+  margin-top: 16px !important;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--background-fill-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--body-text-color-subdued);
+}
+
+/* ---------- batch tiles ---------- */
+.fl-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.fl-tile {
+  border: 1px solid var(--border-color-primary);
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: var(--block-background-fill);
+}
+.fl-tile-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--body-text-color-subdued);
+}
+.fl-tile-label .fl-dot {
+  width: 8px;
+  height: 8px;
+}
+.fl-tile-value {
+  margin-top: 6px !important;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--body-text-color);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- about ---------- */
+.fl-about {
+  max-width: 76ch;
+}
+
+.fl-footer {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color-primary);
+  font-size: 13px;
+  color: var(--body-text-color-subdued);
+}
+
+@media (max-width: 720px) {
+  .fl-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .fl-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .block.fl-panel {
+    min-height: 0;
+  }
+  .fl-empty {
+    min-height: 160px;
+  }
+}
+
+/* Gradio pads every HTML block; our own markup already carries its spacing. */
+.html-container {
+  padding: 0 !important;
+}
+
+/* The results table uses the page font, not the default monospace. */
+.fl-table table,
+.fl-table th,
+.fl-table td,
+.fl-table td span {
+  font-family: var(--font) !important;
+}

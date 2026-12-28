@@ -9,19 +9,25 @@ from __future__ import annotations
 
 import logging
 import os
+from pathlib import Path
 
 import gradio as gr
 
 from feedbacklens import (
     DEFAULT_SETTINGS,
     DEFAULT_TOPICS,
-    AnalysisReport,
-    BatchReport,
     FeedbackLensError,
     build_default_analyzer,
     config,
 )
 from feedbacklens.validation import parse_labels, split_reviews, validate_text
+from views import (
+    batch_rows,
+    render_batch_summary,
+    render_error,
+    render_placeholder,
+    render_report,
+)
 
 try:  # Hugging Face ZeroGPU: borrow a GPU only while a request is running.
     import spaces
@@ -42,11 +48,12 @@ analyzer = build_default_analyzer(device="cuda" if ON_ZEROGPU else None)
 # ZeroGPU gives each visitor a small daily GPU allowance. A second copy of the
 # models on the CPU keeps the app working (more slowly) once that is used up.
 cpu_analyzer = build_default_analyzer(device="cpu") if ON_ZEROGPU else analyzer
-CPU_NOTE = "Ran on the CPU because no GPU was available, so this took a little longer."
 
 LIMITS = DEFAULT_SETTINGS
 TOPICS_TEXT = ", ".join(DEFAULT_TOPICS)
-SENTIMENT_ICON = {"positive": "🟢", "neutral": "🟡", "negative": "🔴"}
+REPO_URL = "https://github.com/MuhammadAbuzarKhakwani/feedbacklens"
+CSS = (Path(__file__).parent / "style.css").read_text(encoding="utf-8")
+BATCH_HEADERS = ["#", "Review", "Sentiment", "Confidence", "Main topic", "Status"]
 
 EXAMPLES = [
     [
@@ -67,6 +74,7 @@ EXAMPLES = [
     ],
     ["Ce produit est vraiment excellent, je le recommande à tout le monde.", TOPICS_TEXT, True],
 ]
+EXAMPLE_LABELS = ["Mixed product review", "App complaint", "Course feedback", "French text"]
 
 BATCH_EXAMPLE = "\n".join(
     [
@@ -79,62 +87,10 @@ BATCH_EXAMPLE = "\n".join(
 )
 
 
-# ------------------------------------------------------------- formatting
-
-
-def format_details(report: AnalysisReport) -> str:
-    """Render the secondary facts of a report as Markdown."""
-    s, lang = report.sentiment, report.language
-    lines = [
-        f"### {SENTIMENT_ICON.get(s.label, '⚪')} {s.label.capitalize()} "
-        f"({s.confidence:.0%} confident)",
-        f"**Main topic:** {report.topics.top_label}  ",
-        f"**Language:** {lang.name} ({lang.confidence:.0%})  ",
-    ]
-    if report.summary:
-        sm = report.summary
-        lines.append(
-            f"**Summary length:** {sm.summary_words} words, down from {sm.original_words} "
-            f"({sm.compression:.0%} shorter)"
-        )
-    lines += [f"\n> ℹ️ {note}" for note in report.notes]
-    return "\n".join(lines)
-
-
-def format_batch(batch: BatchReport) -> tuple[list[list], dict[str, float], str]:
-    """Turn a batch report into table rows, a sentiment share and a Markdown overview."""
-    rows = []
-    for item in batch.items:
-        preview = item.text if len(item.text) <= 90 else item.text[:87] + "…"
-        if item.report:
-            s = item.report.sentiment
-            rows.append([item.index, preview, s.label, f"{s.confidence:.0%}",
-                         item.report.topics.top_label, "ok"])  # fmt: skip
-        else:
-            rows.append([item.index, preview, "—", "—", "—", item.error])
-
-    total = batch.succeeded
-    share = {k: v / total for k, v in batch.sentiment_counts.items()} if total else {}
-    overview = [f"**{batch.succeeded} of {len(batch.items)} reviews analysed.**"]
-    if batch.failed:
-        overview.append(f"{batch.failed} could not be analysed (see the Status column).")
-    if batch.topic_counts:
-        topics = sorted(batch.topic_counts.items(), key=lambda pair: pair[1], reverse=True)
-        overview.append(
-            "**Most discussed topics:** "
-            + ", ".join(f"{topic} ({count})" for topic, count in topics)
-        )
-    return rows, share, "\n\n".join(overview)
-
-
 # ----------------------------------------------------------------- handlers
 
 
 UNEXPECTED = "Unexpected error. Please try again."
-
-
-def format_error(message: str) -> str:
-    return f"### ⚠️ {message}"
 
 
 # Each ``_run_*`` helper returns ``(result, error_message)`` instead of raising,
@@ -185,120 +141,158 @@ def with_cpu_fallback(on_gpu, on_cpu, *args):
     return (*on_cpu(analyzer, *args), False)
 
 
-def analyze_single(text: str, topics: str, include_summary: bool):
-    """Validate first (instant, no GPU), then run the models."""
+def analyze_single(text: str, topics: str, include_summary: bool) -> str:
+    """Validate first (instant, no GPU), then run the models. Returns result HTML."""
     try:
         cleaned = validate_text(text)
         labels = parse_labels(topics)
     except FeedbackLensError as exc:
-        return None, None, "", format_error(exc.user_message)
+        return render_error(exc.user_message)
     report, error, on_cpu = with_cpu_fallback(
         _single_on_gpu, _run_single, cleaned, labels, bool(include_summary)
     )
-    if error:
-        return None, None, "", format_error(error)
-    summary = report.summary.summary if report.summary else ""
-    details = format_details(report) + (f"\n\n> ℹ️ {CPU_NOTE}" if on_cpu else "")
-    return report.sentiment.scores, report.topics.scores, summary, details
+    return render_error(error) if error else render_report(report, on_cpu)
 
 
-def analyze_many(reviews: str, topics: str):
+def analyze_many(reviews: str, topics: str) -> tuple[str, list[list]]:
+    """Returns ``(summary HTML, table rows)`` for a batch of reviews."""
     try:
         texts = split_reviews(reviews)
         labels = parse_labels(topics)
     except FeedbackLensError as exc:
-        return [], None, format_error(exc.user_message)
+        return render_error(exc.user_message), []
     batch, error, on_cpu = with_cpu_fallback(_batch_on_gpu, _run_batch, texts, labels)
     if error:
-        return [], None, format_error(error)
-    rows, share, overview = format_batch(batch)
-    return rows, share, overview + (f"\n\n> ℹ️ {CPU_NOTE}" if on_cpu else "")
+        return render_error(error), []
+    return render_batch_summary(batch, on_cpu), batch_rows(batch)
 
 
 # ----------------------------------------------------------------------- UI
 
+HEADER = f"""
+<header class="fl-header">
+  <div>
+    <h1>FeedbackLens</h1>
+    <p>Find out how customers feel, what they are talking about, and the short version
+       of what they said.</p>
+  </div>
+  <nav>
+    <a href="{REPO_URL}" target="_blank" rel="noopener">Source code</a>
+  </nav>
+</header>
+"""
+
 ABOUT = f"""
 ### How it works
-FeedbackLens runs four pre-built Hugging Face models on your text:
 
-| Step | SCD technique | Model |
+Each review passes through four pre-built Hugging Face models.
+
+| Step | Technique | Model |
 |---|---|---|
 | 1 | Language identification (input check) | `{config.LANGUAGE_MODEL}` |
-| 2 | **Sentiment analysis** | `{config.SENTIMENT_MODEL}` |
-| 3 | **Zero-shot topic classification** | `{config.TOPIC_MODEL}` |
-| 4 | **Abstractive summarisation** | `{config.SUMMARY_MODEL}` |
+| 2 | Sentiment analysis | `{config.SENTIMENT_MODEL}` |
+| 3 | Zero-shot topic classification | `{config.TOPIC_MODEL}` |
+| 4 | Abstractive summarisation | `{config.SUMMARY_MODEL}` |
 
 ### Limits
-- English text only; other languages are detected and politely refused.
-- {LIMITS.min_chars}–{LIMITS.max_chars:,} characters per review, up to
-  {LIMITS.max_batch_size} reviews per batch, {LIMITS.min_labels}–{LIMITS.max_labels} topics.
-- Summaries are written for texts of {LIMITS.min_summary_words}+ words.
-- Model output can be wrong. Treat it as a helper, not as a final judgement.
 
-No text is stored: each request is processed in memory and discarded.
+- English text only. Other languages are detected and refused.
+- {LIMITS.min_chars} to {LIMITS.max_chars:,} characters per review, up to
+  {LIMITS.max_batch_size} reviews per batch, and {LIMITS.min_labels} to {LIMITS.max_labels} topics.
+- Summaries are written for texts of {LIMITS.min_summary_words} words or more.
+- Models make mistakes. Treat the output as a helper, not as a final judgement.
+
+### Privacy
+
+No text is stored. Each request is processed in memory and discarded.
 """
+
+FOOTER = (
+    '<p class="fl-footer">Built for the SE321L Software Construction and Development lab. '
+    "Models are open and run on Hugging Face Spaces.</p>"
+)
+
+THEME = gr.themes.Base(
+    primary_hue=gr.themes.colors.blue,
+    neutral_hue=gr.themes.colors.slate,
+    radius_size=gr.themes.sizes.radius_md,
+    font=[gr.themes.GoogleFont("Inter"), "ui-sans-serif", "system-ui", "sans-serif"],
+).set(
+    body_background_fill="*neutral_50",
+    block_border_width="1px",
+    block_shadow="none",
+    block_label_text_weight="600",
+    block_label_text_size="*text_sm",
+    block_label_background_fill="transparent",
+    block_label_border_width="0px",
+    input_background_fill="white",
+    button_primary_background_fill="*neutral_900",
+    button_primary_background_fill_hover="*neutral_700",
+    button_primary_text_color="white",
+    button_primary_background_fill_dark="*neutral_100",
+    button_primary_background_fill_hover_dark="white",
+    button_primary_text_color_dark="*neutral_900",
+    button_large_text_weight="600",
+)
 
 
 def build_demo() -> gr.Blocks:
     with gr.Blocks(title="FeedbackLens") as demo:
-        gr.Markdown(
-            "# 🔍 FeedbackLens\n"
-            "Understand customer feedback in seconds: **sentiment**, **topics** and a "
-            "**summary**, powered by open Hugging Face models."
-        )
+        gr.HTML(HEADER, padding=False)
         with gr.Tab("Single review"):
-            with gr.Row():
+            with gr.Row(equal_height=False):
                 with gr.Column(scale=5):
                     text = gr.Textbox(
-                        label="Feedback text (English)",
-                        placeholder="Paste a review, comment or support message…",
-                        lines=9,
-                        max_length=DEFAULT_SETTINGS.max_chars + 500,
+                        label="Feedback",
+                        placeholder="Paste a review, comment or support message in English",
+                        lines=10,
+                        max_length=LIMITS.max_chars + 500,
                     )
                     topics = gr.Textbox(
-                        label="Topics to look for (comma-separated)",
+                        label="Topics to look for",
                         value=TOPICS_TEXT,
-                        info="Any topics you like: the classifier needs no training.",
+                        info="Separate topics with commas. Use any topics you like.",
                     )
-                    want_summary = gr.Checkbox(label="Write a summary", value=True)
+                    want_summary = gr.Checkbox(label="Include a summary", value=True)
                     with gr.Row():
-                        run = gr.Button("Analyse", variant="primary")
-                        gr.ClearButton([text], value="Clear")
+                        run = gr.Button("Analyse", variant="primary", scale=3)
+                        clear = gr.Button("Clear", variant="secondary", scale=1)
+                    gr.Examples(
+                        EXAMPLES,
+                        [text, topics, want_summary],
+                        example_labels=EXAMPLE_LABELS,
+                        label="Try an example",
+                    )
                 with gr.Column(scale=4):
-                    details = gr.Markdown("Results will appear here.")
-                    sentiment = gr.Label(label="Sentiment", num_top_classes=3)
-                    topic_scores = gr.Label(label="Topics")
-                    summary = gr.Textbox(label="Summary", lines=4, interactive=False)
-            outputs = [sentiment, topic_scores, summary, details]
-            run.click(analyze_single, [text, topics, want_summary], outputs)
-            text.submit(analyze_single, [text, topics, want_summary], outputs)
-            gr.Examples(
-                EXAMPLES,
-                [text, topics, want_summary],
-                label="Examples (the last one shows the unsupported-language check)",
-            )
+                    result = gr.HTML(render_placeholder(), elem_classes="fl-panel", padding=False)
+            inputs = [text, topics, want_summary]
+            run.click(analyze_single, inputs, result)
+            text.submit(analyze_single, inputs, result)
+            clear.click(lambda: ("", render_placeholder()), None, [text, result])
 
-        with gr.Tab("Batch of reviews"):
+        with gr.Tab("Batch"):
             reviews = gr.Textbox(
-                label=f"Reviews, one per line (max {DEFAULT_SETTINGS.max_batch_size})",
+                label="Reviews",
+                info=f"One review per line, up to {LIMITS.max_batch_size}.",
                 lines=8,
                 value=BATCH_EXAMPLE,
             )
-            batch_topics = gr.Textbox(label="Topics (comma-separated)", value=TOPICS_TEXT)
+            batch_topics = gr.Textbox(label="Topics to look for", value=TOPICS_TEXT)
             run_batch = gr.Button("Analyse all", variant="primary")
-            overview = gr.Markdown()
-            with gr.Row():
-                share = gr.Label(label="Sentiment share", scale=1)
-                table = gr.Dataframe(
-                    headers=["#", "Review", "Sentiment", "Confidence", "Main topic", "Status"],
-                    interactive=False,
-                    wrap=True,
-                    scale=3,
-                )
-            run_batch.click(analyze_many, [reviews, batch_topics], [table, share, overview])
+            batch_summary = gr.HTML(padding=False)
+            table = gr.Dataframe(
+                headers=BATCH_HEADERS,
+                column_widths=["5%", "45%", "12%", "12%", "14%", "12%"],
+                interactive=False,
+                wrap=True,
+                label="Results",
+                elem_classes="fl-table",
+            )
+            run_batch.click(analyze_many, [reviews, batch_topics], [batch_summary, table])
 
         with gr.Tab("About"):
-            gr.Markdown(ABOUT)
+            gr.Markdown(ABOUT, elem_classes="fl-about")
+        gr.HTML(FOOTER, padding=False)
     return demo
 
 
@@ -311,6 +305,7 @@ if __name__ == "__main__":
     except FeedbackLensError:
         logger.error("Models could not be pre-loaded; they will be retried on first use.")
     demo.queue(max_size=20).launch(
-        theme=gr.themes.Soft(primary_hue="indigo"),
+        theme=THEME,
+        css=CSS,
         server_name=os.environ.get("GRADIO_SERVER_NAME"),
     )
