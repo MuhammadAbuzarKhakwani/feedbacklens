@@ -131,7 +131,7 @@ export default function App() {
         <header className="topbar">
           <a className="wordmark" href="./">
             <span className="wordmark-mark" aria-hidden="true" />
-            FeedbackLens
+            Feedback Insight
           </a>
           <nav>
             <a href={SPACE_URL} target="_blank" rel="noopener">

@@ -1,5 +1,5 @@
 ---
-title: FeedbackLens
+title: Feedback Insight
 emoji: 🔍
 colorFrom: indigo
 colorTo: blue
@@ -21,11 +21,14 @@ tags:
   - summarization
 ---
 
-# FeedbackLens
+# Feedback Insight
 
 A sentiment analysis system for reviews and feedback. Paste a review (or a batch of
-reviews) and FeedbackLens tells you how the writer feels, what they are talking about,
+reviews) and Feedback Insight tells you how the writer feels, what they are talking about,
 and gives you a short summary.
+
+The code package, the repository and the links keep the project's working name,
+`feedbacklens`.
 
 Built for the SE321L Software Construction & Development open-ended lab (Option B:
 interactive application on Hugging Face Spaces).

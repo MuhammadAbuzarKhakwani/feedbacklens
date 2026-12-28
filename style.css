@@ -1,4 +1,4 @@
-/* FeedbackLens interface styles.
+/* Feedback Insight interface styles.
    Every rule is prefixed with .gradio-container so it outranks Gradio's own .prose styles.
    Colours come from Gradio's theme variables so light and dark mode both work;
    only the three sentiment colours are fixed. */

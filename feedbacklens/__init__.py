@@ -1,4 +1,4 @@
-"""FeedbackLens: sentiment, topic and summary analysis of customer feedback."""
+"""Feedback Insight: sentiment, topic and summary analysis of customer feedback."""
 
 from .analyzer import FeedbackAnalyzer, build_default_analyzer
 from .config import DEFAULT_SETTINGS, DEFAULT_TOPICS, Settings

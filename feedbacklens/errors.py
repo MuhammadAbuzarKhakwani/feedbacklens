@@ -1,4 +1,4 @@
-"""Exception hierarchy for FeedbackLens.
+"""Exception hierarchy for Feedback Insight.
 
 Every error the SCD logic can raise on purpose derives from
 :class:`FeedbackLensError`, so a caller (the UI, a script, a test) needs a
@@ -12,7 +12,7 @@ from __future__ import annotations
 
 
 class FeedbackLensError(Exception):
-    """Base class for every expected FeedbackLens failure."""
+    """Base class for every expected Feedback Insight failure."""
 
     default_message = "Something went wrong while analysing the text."
 

@@ -1,5 +1,5 @@
 /**
- * Minimal client for the FeedbackLens JSON API (the Gradio app's `gr.api` endpoints).
+ * Minimal client for the Feedback Insight JSON API (the Gradio app's `gr.api` endpoints).
  *
  * Gradio's HTTP API is two requests: POST the inputs to get an event id, then
  * read a short server-sent-event stream for the result. Doing that with `fetch`

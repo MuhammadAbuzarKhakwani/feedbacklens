@@ -1,4 +1,4 @@
-"""Black-box acceptance test of a running FeedbackLens instance.
+"""Black-box acceptance test of a running Feedback Insight instance.
 
 Calls the public JSON API exactly as an outside client would and checks the
 answers against the lab requirements: three SCD techniques, input validation,
@@ -159,7 +159,7 @@ check("mixed batch: counts add up",
 print("--- the page itself ---")
 with urllib.request.urlopen(f"{BASE}/config", timeout=60) as response:
     config = json.load(response)
-check("Gradio page is served", config.get("title") == "FeedbackLens", config.get("version"))
+check("Gradio page is served", config.get("title") == "Feedback Insight", config.get("version"))
 
 print(f"\n{sum(results)} of {len(results)} checks passed")
 sys.exit(0 if all(results) else 1)

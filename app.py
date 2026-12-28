@@ -1,4 +1,4 @@
-"""FeedbackLens user interface (Gradio).
+"""Feedback Insight user interface (Gradio).
 
 This file contains presentation code only: it collects input, calls
 :class:`feedbacklens.FeedbackAnalyzer` and formats the result objects. All SCD
@@ -218,7 +218,7 @@ def api_analyze_batch(reviews: str, topics: str = TOPICS_TEXT) -> dict:
 HEADER = f"""
 <header class="fl-header">
   <div>
-    <h1>FeedbackLens</h1>
+    <h1>Feedback Insight</h1>
     <p>Find out how customers feel, what they are talking about, and the short version
        of what they said.</p>
   </div>
@@ -283,7 +283,7 @@ THEME = gr.themes.Base(
 
 
 def build_demo() -> gr.Blocks:
-    with gr.Blocks(title="FeedbackLens") as demo:
+    with gr.Blocks(title="Feedback Insight") as demo:
         gr.HTML(HEADER, padding=False)
         with gr.Tab("Single review"):
             with gr.Row(equal_height=False):
