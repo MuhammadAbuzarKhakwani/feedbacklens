@@ -28,25 +28,25 @@
   <!-- UI -->
   <rect x="370" y="150" width="280" height="110" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
   <text x="510" y="184" font-size="18" font-weight="700" text-anchor="middle" fill="#1e3a8a">User interface (Gradio)</text>
-  <text x="510" y="208" font-size="13" text-anchor="middle" fill="#1e3a8a">file: app.py</text>
-  <text x="510" y="228" font-size="13" text-anchor="middle" fill="#1e3a8a">text box, buttons, charts, table</text>
+  <text x="510" y="208" font-size="13" text-anchor="middle" fill="#1e3a8a">files: app.py, views.py, style.css</text>
+  <text x="510" y="228" font-size="13" text-anchor="middle" fill="#1e3a8a">web page and a JSON API</text>
   <text x="510" y="246" font-size="13" text-anchor="middle" fill="#1e3a8a">no AI logic in this file</text>
 
-  <!-- What the user sees -->
-  <line x1="650" y1="205" x2="720" y2="205" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5 4"/>
-  <rect x="720" y="150" width="360" height="110" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="738" y="176" font-size="14" font-weight="700" fill="#1e3a8a">What the user sees</text>
-  <text x="738" y="198" font-size="13" fill="#334155">Sentiment: positive 92 %  (neutral 6 %, negative 2 %)</text>
-  <text x="738" y="217" font-size="13" fill="#334155">Topics: delivery 0.91 · customer service 0.74 · price 0.20</text>
-  <text x="738" y="236" font-size="13" fill="#334155">Summary: two or three sentences</text>
-  <text x="738" y="252" font-size="12" fill="#64748b">or a clear error message if the input is bad</text>
+  <!-- React front end -->
+  <line x1="720" y1="205" x2="654" y2="205" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="687" y="196" font-size="12" font-weight="600" text-anchor="middle" fill="#334155">JSON</text>
+  <rect x="720" y="150" width="360" height="110" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="900" y="182" font-size="18" font-weight="700" text-anchor="middle" fill="#1e3a8a">Second interface (React)</text>
+  <text x="900" y="206" font-size="13" text-anchor="middle" fill="#1e3a8a">folder: web/ · Vite, Motion, React Bits</text>
+  <text x="900" y="226" font-size="13" text-anchor="middle" fill="#1e3a8a">calls the same logic through the JSON API</text>
+  <text x="900" y="246" font-size="13" text-anchor="middle" fill="#1e3a8a">hosted free on GitHub Pages</text>
 
   <!-- Hosting -->
   <rect x="1150" y="150" width="310" height="110" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
   <text x="1305" y="182" font-size="16" font-weight="700" text-anchor="middle" fill="#7c2d12">Hosted on Hugging Face Spaces</text>
   <text x="1305" y="205" font-size="13" text-anchor="middle" fill="#7c2d12">free ZeroGPU hardware, public link</text>
-  <text x="1305" y="225" font-size="13" text-anchor="middle" fill="#7c2d12">Python 3.12 · PyTorch · Transformers</text>
-  <text x="1305" y="245" font-size="13" text-anchor="middle" fill="#7c2d12">Gradio 6</text>
+  <text x="1305" y="225" font-size="13" text-anchor="middle" fill="#7c2d12">GPU first, CPU fallback if none is free</text>
+  <text x="1305" y="245" font-size="13" text-anchor="middle" fill="#7c2d12">Python 3.12 · PyTorch · Transformers · Gradio 6</text>
 
   <!-- UI <-> logic arrows -->
   <line x1="450" y1="260" x2="450" y2="318" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
@@ -150,7 +150,7 @@
     <line x1="892" y1="560" x2="892" y2="640"/>
     <line x1="1177" y1="560" x2="1177" y2="640"/>
   </g>
-  <text x="1460" y="672" font-size="13" text-anchor="end" fill="#78350f">Pre-built Hugging Face models, downloaded free from the Hub and loaded by backends.py</text>
+  <text x="1460" y="672" font-size="13" text-anchor="end" fill="#78350f">Pre-built Hugging Face models, pinned to exact versions, downloaded free from the Hub and loaded by backends.py</text>
 
   <!-- ================= PART 2: build, test, deploy ================= -->
   <line x1="40" y1="700" x2="1460" y2="700" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -165,8 +165,8 @@
 
     <rect x="335" y="760" width="230" height="120" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
     <text x="450" y="790" font-size="16" font-weight="700">Test with PyTest</text>
-    <text x="450" y="813">40+ unit tests (10 required)</text>
-    <text x="450" y="832">fake models, so tests are fast</text>
+    <text x="450" y="813">118 unit tests (10 required)</text>
+    <text x="450" y="832">5 real-model tests, 36 live checks</text>
     <text x="450" y="851">Ruff checks style and security</text>
 
     <rect x="630" y="760" width="230" height="120" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
@@ -177,14 +177,14 @@
 
     <rect x="925" y="760" width="230" height="120" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
     <text x="1040" y="790" font-size="16" font-weight="700">GitHub Actions (CI/CD)</text>
-    <text x="1040" y="813">runs lint and all tests</text>
+    <text x="1040" y="813">lint, unit, real-model and web checks</text>
     <text x="1040" y="832">on every push</text>
-    <text x="1040" y="851">blocks deploy if a test fails</text>
+    <text x="1040" y="851">deploys only if everything passes</text>
   </g>
   <rect x="1220" y="760" width="240" height="120" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
   <g font-size="13" text-anchor="middle" fill="#7c2d12">
-    <text x="1340" y="790" font-size="16" font-weight="700">Hugging Face Space</text>
-    <text x="1340" y="813">the live app from Part 1</text>
+    <text x="1340" y="790" font-size="16" font-weight="700">Space + GitHub Pages</text>
+    <text x="1340" y="813">both live interfaces from Part 1</text>
     <text x="1340" y="832">app link + screenshots</text>
     <text x="1340" y="851">go in the report and slides</text>
   </g>

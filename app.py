@@ -303,15 +303,23 @@ def build_demo() -> gr.Blocks:
                     with gr.Row():
                         run = gr.Button("Analyse", variant="primary", scale=3)
                         clear = gr.Button("Clear", variant="secondary", scale=1)
-                    gr.Examples(
-                        EXAMPLES,
-                        [text, topics, want_summary],
-                        example_labels=EXAMPLE_LABELS,
-                        label="Try an example",
-                    )
+                    example_slot = gr.Column()
                 with gr.Column(scale=4):
                     result = gr.HTML(render_placeholder(), elem_classes="fl-panel", padding=False)
             inputs = [text, topics, want_summary]
+            # Clicking an example fills the form and runs the analysis in one step, so a
+            # quick "example, then Analyse" can never submit a form that is still empty.
+            with example_slot:
+                gr.Examples(
+                    EXAMPLES,
+                    inputs,
+                    outputs=result,
+                    fn=analyze_single,
+                    run_on_click=True,
+                    cache_examples=False,
+                    example_labels=EXAMPLE_LABELS,
+                    label="Try an example",
+                )
             run.click(analyze_single, inputs, result)
             text.submit(analyze_single, inputs, result)
             clear.click(lambda: ("", render_placeholder()), None, [text, result])
