@@ -45,10 +45,13 @@ logger = logging.getLogger("feedbacklens.app")
 
 # On ZeroGPU the models must be placed on "cuda" at start-up; elsewhere auto-detect.
 ON_ZEROGPU = bool(os.environ.get("SPACES_ZERO_GPU"))
-analyzer = build_default_analyzer(device="cuda" if ON_ZEROGPU else None)
-# ZeroGPU gives each visitor a small daily GPU allowance. A second copy of the
-# models on the CPU keeps the app working (more slowly) once that is used up.
-cpu_analyzer = build_default_analyzer(device="cpu") if ON_ZEROGPU else analyzer
+# Where the models run on the free ZeroGPU tier. A GPU has to be queued for on
+# every request, and that wait was measured at up to 30 seconds, while these
+# small models answer in 1 to 4 seconds on the CPU. So the CPU is the default.
+# Set FEEDBACK_USE_GPU=1 to try the GPU first (with the CPU as the fallback).
+USE_GPU = ON_ZEROGPU and os.environ.get("FEEDBACK_USE_GPU") == "1"
+cpu_analyzer = build_default_analyzer(device="cpu" if ON_ZEROGPU else None)
+analyzer = build_default_analyzer(device="cuda") if USE_GPU else cpu_analyzer
 
 LIMITS = DEFAULT_SETTINGS
 TOPICS_TEXT = ", ".join(DEFAULT_TOPICS)
@@ -129,21 +132,22 @@ def _batch_on_gpu(reviews: list[str], labels: tuple[str, ...]):
 
 
 def with_cpu_fallback(on_gpu, on_cpu, *args):
-    """Try the GPU first; if none can be had (quota used up, queue full), use the CPU.
+    """Run a request on the CPU, or on the GPU first when ``USE_GPU`` is set.
 
     Precondition:  ``on_gpu(*args)`` and ``on_cpu(engine, *args)`` both return
                    ``(result, error_message)`` and do not raise for ordinary
                    failures.
     Postcondition: returns ``(result, error_message, used_cpu_fallback)``; the
-                   flag is True only when the GPU call itself raised.
+                   flag is True only when the GPU was tried and could not be had
+                   (quota used up, queue full), never in the default CPU mode.
     """
-    if ON_ZEROGPU:
+    if USE_GPU:
         try:
             return (*on_gpu(*args), False)
         except Exception as exc:  # raised by the ZeroGPU scheduler, not by our code
             logger.warning("GPU unavailable (%s); falling back to CPU", type(exc).__name__)
         return (*on_cpu(cpu_analyzer, *args), True)
-    return (*on_cpu(analyzer, *args), False)
+    return (*on_cpu(cpu_analyzer, *args), False)
 
 
 def _single(text: str, topics: str, include_summary: bool):
@@ -356,8 +360,8 @@ demo = build_demo()
 
 if __name__ == "__main__":
     try:
-        analyzer.warm_up()  # load models before the first visitor arrives
-        cpu_analyzer.warm_up()  # no-op when it is the same analyzer
+        cpu_analyzer.warm_up()  # load models before the first visitor arrives
+        analyzer.warm_up()  # the GPU copy; a no-op in the default CPU mode
     except FeedbackLensError:
         logger.error("Models could not be pre-loaded; they will be retried on first use.")
     demo.queue(max_size=20).launch(

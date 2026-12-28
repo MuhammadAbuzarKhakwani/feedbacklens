@@ -16,7 +16,7 @@ def fake_app(monkeypatch, make_analyzer):
     engine = make_analyzer()
     monkeypatch.setattr(app, "analyzer", engine)
     monkeypatch.setattr(app, "cpu_analyzer", engine)
-    monkeypatch.setattr(app, "ON_ZEROGPU", False)
+    monkeypatch.setattr(app, "USE_GPU", False)
     return app
 
 
@@ -45,7 +45,7 @@ def test_falls_back_to_cpu_when_no_gpu_can_be_had(fake_app, monkeypatch):
     def no_gpu(*args):
         raise RuntimeError("You have exceeded your ZeroGPU runs limit")
 
-    monkeypatch.setattr(app, "ON_ZEROGPU", True)
+    monkeypatch.setattr(app, "USE_GPU", True)
     monkeypatch.setattr(app, "_single_on_gpu", no_gpu)
     monkeypatch.setattr(app, "_batch_on_gpu", no_gpu)
 
@@ -63,7 +63,7 @@ def test_gpu_result_is_used_when_available(fake_app, monkeypatch):
         calls.append(text)
         return app._run_single(app.analyzer, text, labels, include_summary)
 
-    monkeypatch.setattr(app, "ON_ZEROGPU", True)
+    monkeypatch.setattr(app, "USE_GPU", True)
     monkeypatch.setattr(app, "_single_on_gpu", on_gpu)
     html = app.analyze_single("The product is great.", "price, delivery", True)
     assert calls == ["The product is great."]
@@ -117,3 +117,15 @@ def test_json_batch_api(fake_app):
     assert (result["total"], result["succeeded"], result["failed"]) == (3, 2, 1)
     assert result["items"][1]["report"] is None and "no words" in result["items"][1]["error"]
     assert result["items"][0]["report"]["sentiment"]["label"] == "positive"
+
+
+def test_default_mode_runs_on_the_cpu_and_never_asks_for_a_gpu(fake_app, monkeypatch):
+    def must_not_be_called(*args):
+        raise AssertionError("the GPU path was used in CPU mode")
+
+    monkeypatch.setattr(app, "_single_on_gpu", must_not_be_called)
+    monkeypatch.setattr(app, "_batch_on_gpu", must_not_be_called)
+    html = app.analyze_single("The product is great.", "price, delivery", True)
+    assert "fl-positive" in html and CPU_NOTE not in html
+    summary, rows = app.analyze_many("Good phone", "price, delivery")
+    assert len(rows) == 1 and CPU_NOTE not in summary
