@@ -37,8 +37,12 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 logger = logging.getLogger("feedbacklens.app")
 
 # On ZeroGPU the models must be placed on "cuda" at start-up; elsewhere auto-detect.
-DEVICE = "cuda" if os.environ.get("SPACES_ZERO_GPU") else None
-analyzer = build_default_analyzer(device=DEVICE)
+ON_ZEROGPU = bool(os.environ.get("SPACES_ZERO_GPU"))
+analyzer = build_default_analyzer(device="cuda" if ON_ZEROGPU else None)
+# ZeroGPU gives each visitor a small daily GPU allowance. A second copy of the
+# models on the CPU keeps the app working (more slowly) once that is used up.
+cpu_analyzer = build_default_analyzer(device="cpu") if ON_ZEROGPU else analyzer
+CPU_NOTE = "Ran on the CPU because no GPU was available, so this took a little longer."
 
 LIMITS = DEFAULT_SETTINGS
 TOPICS_TEXT = ", ".join(DEFAULT_TOPICS)
@@ -133,15 +137,13 @@ def format_error(message: str) -> str:
     return f"### ⚠️ {message}"
 
 
-# The two functions below are the only ones that need a GPU. They return
-# ``(result, error_message)`` instead of raising, so an error crosses the GPU
-# worker boundary as plain data.
+# Each ``_run_*`` helper returns ``(result, error_message)`` instead of raising,
+# so an error crosses the GPU worker boundary as plain data.
 
 
-@gpu
-def _analyze_on_gpu(text: str, labels: tuple[str, ...], include_summary: bool):
+def _run_single(engine, text: str, labels: tuple[str, ...], include_summary: bool):
     try:
-        return analyzer.analyze(text, labels, include_summary=include_summary), None
+        return engine.analyze(text, labels, include_summary=include_summary), None
     except FeedbackLensError as exc:
         return None, exc.user_message
     except Exception:  # last line of defence: never show a stack trace
@@ -149,15 +151,38 @@ def _analyze_on_gpu(text: str, labels: tuple[str, ...], include_summary: bool):
         return None, UNEXPECTED
 
 
-@gpu
-def _analyze_batch_on_gpu(reviews: list[str], labels: tuple[str, ...]):
+def _run_batch(engine, reviews: list[str], labels: tuple[str, ...]):
     try:
-        return analyzer.analyze_batch(reviews, labels), None
+        return engine.analyze_batch(reviews, labels), None
     except FeedbackLensError as exc:
         return None, exc.user_message
     except Exception:
         logger.exception("Unexpected error during batch analysis")
         return None, UNEXPECTED
+
+
+@gpu
+def _single_on_gpu(text: str, labels: tuple[str, ...], include_summary: bool):
+    return _run_single(analyzer, text, labels, include_summary)
+
+
+@gpu
+def _batch_on_gpu(reviews: list[str], labels: tuple[str, ...]):
+    return _run_batch(analyzer, reviews, labels)
+
+
+def with_cpu_fallback(on_gpu, on_cpu, *args):
+    """Try the GPU first; if none can be had (quota used up, queue full), use the CPU.
+
+    Returns ``(result, error_message, used_cpu_fallback)``.
+    """
+    if ON_ZEROGPU:
+        try:
+            return (*on_gpu(*args), False)
+        except Exception as exc:  # raised by the ZeroGPU scheduler, not by our code
+            logger.warning("GPU unavailable (%s); falling back to CPU", type(exc).__name__)
+        return (*on_cpu(cpu_analyzer, *args), True)
+    return (*on_cpu(analyzer, *args), False)
 
 
 def analyze_single(text: str, topics: str, include_summary: bool):
@@ -167,11 +192,14 @@ def analyze_single(text: str, topics: str, include_summary: bool):
         labels = parse_labels(topics)
     except FeedbackLensError as exc:
         return None, None, "", format_error(exc.user_message)
-    report, error = _analyze_on_gpu(cleaned, labels, bool(include_summary))
+    report, error, on_cpu = with_cpu_fallback(
+        _single_on_gpu, _run_single, cleaned, labels, bool(include_summary)
+    )
     if error:
         return None, None, "", format_error(error)
     summary = report.summary.summary if report.summary else ""
-    return report.sentiment.scores, report.topics.scores, summary, format_details(report)
+    details = format_details(report) + (f"\n\n> ℹ️ {CPU_NOTE}" if on_cpu else "")
+    return report.sentiment.scores, report.topics.scores, summary, details
 
 
 def analyze_many(reviews: str, topics: str):
@@ -180,10 +208,11 @@ def analyze_many(reviews: str, topics: str):
         labels = parse_labels(topics)
     except FeedbackLensError as exc:
         return [], None, format_error(exc.user_message)
-    batch, error = _analyze_batch_on_gpu(texts, labels)
+    batch, error, on_cpu = with_cpu_fallback(_batch_on_gpu, _run_batch, texts, labels)
     if error:
         return [], None, format_error(error)
-    return format_batch(batch)
+    rows, share, overview = format_batch(batch)
+    return rows, share, overview + (f"\n\n> ℹ️ {CPU_NOTE}" if on_cpu else "")
 
 
 # ----------------------------------------------------------------------- UI
@@ -278,6 +307,7 @@ demo = build_demo()
 if __name__ == "__main__":
     try:
         analyzer.warm_up()  # load models before the first visitor arrives
+        cpu_analyzer.warm_up()  # no-op when it is the same analyzer
     except FeedbackLensError:
         logger.error("Models could not be pre-loaded; they will be retried on first use.")
     demo.queue(max_size=20).launch(

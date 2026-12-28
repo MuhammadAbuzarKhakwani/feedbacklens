@@ -19,8 +19,8 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install test tools
-        # The unit tests use fake models, so torch/transformers are not needed here.
-        run: pip install pytest pytest-cov ruff
+        # The unit tests use fake models, so torch and transformers are not needed here.
+        run: pip install pytest pytest-cov ruff "gradio>=6.34,<7"
       - name: Lint
         run: ruff check .
       - name: Unit tests with coverage
